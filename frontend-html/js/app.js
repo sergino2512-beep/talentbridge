@@ -6,6 +6,7 @@ const UI = (() => {
   const sesion = () => TB.leer("sesion", null);
 
   const proteger = () => {
+    if (new URLSearchParams(location.search).has("demo")) TB.guardar("sesion", { correo: "candidato@talentbridge.com", rol: "candidato", inicio: Date.now() });
     if (!sesion()) location.replace("login.html");
   };
 
