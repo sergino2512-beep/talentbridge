@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio · TalentBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script src="js/datos.js"></script>
+  <script src="js/app.js"></script>
+  <script>UI.proteger();</script>
+</head>
+<body>
+  <div class="app">
+    <aside class="lateral" id="lateral"></aside>
+    <div class="principal">
+      <header class="superior" id="superior"></header>
+      <main class="contenido">
+        <div class="encabezado">
+          <div>
+            <h1 id="saludo">Hola</h1>
+            <p>Así va tu búsqueda de empleo esta semana.</p>
+          </div>
+          <a class="btn btn-primario" href="vacantes.html">Buscar vacantes</a>
+        </div>
+
+        <section class="grid-kpi" aria-label="Indicadores" id="kpis"></section>
+
+        <div class="grid-dash">
+          <div class="columna">
+            <section class="tarjeta" aria-labelledby="t-indice">
+              <h2 id="t-indice">Índice de empleabilidad <span class="chip chip-azul">Diferencial</span></h2>
+              <div class="indice">
+                <div class="medidor" id="medidor"><div><div><strong id="puntaje">0</strong><span>de 100</span></div></div></div>
+                <div class="factores" id="factores"></div>
+              </div>
+              <div class="estimado" id="estimado"></div>
+              <ul class="recomendaciones" id="recomendaciones"></ul>
+            </section>
+
+            <section class="tarjeta" aria-labelledby="t-etapas">
+              <h2 id="t-etapas">Mis postulaciones <a href="postulaciones.html">Ver tablero</a></h2>
+              <div class="etapas" id="etapas"></div>
+            </section>
+
+            <section class="tarjeta" aria-labelledby="t-recomendadas">
+              <h2 id="t-recomendadas">Vacantes recomendadas para ti <a href="vacantes.html?orden=compatibilidad">Ver todas</a></h2>
+              <ul class="lista" id="recomendadas"></ul>
+            </section>
+          </div>
+
+          <div class="columna">
+            <section class="tarjeta" aria-labelledby="t-ruta">
+              <h2 id="t-ruta">Mi ruta de cursos <a href="ruta.html">Ver ruta</a></h2>
+              <div id="ruta"></div>
+            </section>
+
+            <section class="tarjeta" aria-labelledby="t-entrevistas">
+              <h2 id="t-entrevistas">Próxima entrevista</h2>
+              <div id="entrevista"></div>
+            </section>
+
+            <section class="tarjeta" id="notificaciones" aria-labelledby="t-notif">
+              <h2 id="t-notif">Notificaciones <button class="btn btn-texto btn-sm" id="marcar-leidas">Marcar como leídas</button></h2>
+              <div id="lista-notif"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    UI.layout("dashboard.html");
+    const { estado } = TB;
+    const u = estado.usuario;
+    const hora = new Date().getHours();
+    UI.$("#saludo").textContent = `${hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches"}, ${u.nombre.split(" ")[0]}`;
+
+    const activas = estado.postulaciones.filter(p => !["seleccionado", "rechazado", "cancelada"].includes(p.estado));
+    const promedio = activas.length ? activas.reduce((s, p) => s + TB.compatibilidad(TB.vacante(p.vacante)).total, 0) / activas.length : 0;
+    const completados = estado.ruta.filter(r => r.estado === "completado").length;
+    const kpis = [
+      ["Postulaciones activas", activas.length, `${estado.postulaciones.length} en total`, ""],
+      ["Compatibilidad promedio", Math.round(promedio) + "%", "en tus procesos activos", ""],
+      ["Entrevistas", estado.postulaciones.filter(p => p.estado === "entrevista").length, "1 esta semana", "sube"],
+      ["Cursos completados", completados, `${estado.ruta.length - completados} en tu ruta`, ""]
+    ];
+    UI.$("#kpis").innerHTML = kpis.map(([e, v, d, c]) => `
+      <article class="kpi"><div class="etiqueta">${e}</div><div class="valor">${v}</div><div class="detalle ${c}">${d}</div></article>`).join("");
+
+    const emp = u.empleabilidad;
+    const medidor = UI.$("#medidor");
+    medidor.style.setProperty("--valor", emp.puntaje);
+    medidor.style.setProperty("--color-medidor", TB.colorNivel(emp.puntaje));
+    medidor.setAttribute("role", "img");
+    medidor.setAttribute("aria-label", `Índice de empleabilidad ${emp.puntaje} de 100`);
+    UI.$("#puntaje").textContent = Math.round(emp.puntaje);
+    UI.$("#factores").innerHTML = emp.factores.map(([n, v, m]) => `
+      <div class="factor"><span>${n}</span><div class="barra ${v / m >= .7 ? "verde" : ""}"><i style="width:${v / m * 100}%"></i></div><span>${v}/${m}</span></div>`).join("");
+    UI.$("#estimado").innerHTML = `Con tu perfil actual estimamos que consigues empleo en <b>${emp.dias} días</b>. Siguiendo tus recomendaciones podrías bajarlo a <b>${Math.round(emp.dias * .7)} días</b>.`;
+    UI.$("#recomendaciones").innerHTML = emp.recomendaciones.map(r => `<li>${UI.esc(r)}</li>`).join("");
+
+    const etapas = ["recibida", "en_revision", "preseleccionado", "entrevista"];
+    const finales = estado.postulaciones.filter(p => ["seleccionado", "rechazado"].includes(p.estado)).length;
+    UI.$("#etapas").innerHTML = etapas.map(e => {
+      const n = estado.postulaciones.filter(p => p.estado === e).length;
+      return `<div class="etapa ${n ? "activa" : ""}"><strong>${n}</strong><span>${TB.etiquetas[e]}</span></div>`;
+    }).join("") + `<div class="etapa"><strong>${finales}</strong><span>Con resultado</span></div>`;
+
+    const postuladas = estado.postulaciones.filter(p => p.estado !== "cancelada").map(p => p.vacante);
+    UI.$("#recomendadas").innerHTML = TB.vacantes
+      .filter(v => !postuladas.includes(v.id))
+      .map(v => ({ v, c: TB.compatibilidad(v).total }))
+      .sort((a, b) => b.c - a.c)
+      .slice(0, 4)
+      .map(({ v, c }) => {
+        const e = TB.empresa(v.empresa);
+        return `<li><a class="fila" href="vacantes.html?id=${v.id}" style="color:inherit;text-decoration:none">
+          ${UI.logo(e)}
+          <span class="info"><b>${UI.esc(v.cargo)}</b><small>${UI.esc(e.nombre)} · ${v.ciudad || "Remoto"} · ${TB.salario(v)}</small></span>
+          <span class="match"><b class="${TB.nivel(c)}">${Math.round(c)}%</b><small>compatible</small></span>
+        </a></li>`;
+      }).join("") || `<li class="vacio">Ya te postulaste a todas las vacantes compatibles.</li>`;
+
+    const etiquetasCurso = { sugerido: ["Sugerido", ""], inscrito: ["Inscrito", "chip-azul"], en_curso: ["En curso", "chip-ambar"], completado: ["Completado", "chip-verde"], abandonado: ["Abandonado", "chip-rojo"] };
+    UI.$("#ruta").innerHTML = estado.ruta.map(r => {
+      const c = TB.curso(r.curso);
+      const [t, cls] = etiquetasCurso[r.estado];
+      return `<div class="curso"><div class="curso-top"><span><b>${UI.esc(c.nombre)}</b><small>SENA · ${c.horas} h · para ${UI.esc(TB.vacante(r.vacante).cargo)}</small></span><span class="chip ${cls}">${t}</span></div>
+        <div class="barra ${r.progreso === 100 ? "verde" : ""}" role="progressbar" aria-valuenow="${r.progreso}" aria-valuemin="0" aria-valuemax="100"><i style="width:${r.progreso}%"></i></div></div>`;
+    }).join("");
+
+    const fecha = new Date();
+    fecha.setDate(fecha.getDate() + 3);
+    const ent = estado.postulaciones.find(p => p.estado === "entrevista");
+    UI.$("#entrevista").innerHTML = ent ? `
+      <div class="entrevista">
+        <div class="fecha-caja"><b>${fecha.getDate()}</b><span>${fecha.toLocaleDateString("es-CO", { month: "short" })}</span></div>
+        <div><b>${UI.esc(TB.vacante(ent.vacante).cargo)}</b><br><small>${UI.esc(TB.empresa(TB.vacante(ent.vacante).empresa).nombre)} · 10:00 a. m. · Virtual (45 min)</small></div>
+      </div>
+      <a class="btn btn-secundario btn-bloque btn-sm" style="margin-top:14px" href="https://meet.google.com" target="_blank" rel="noopener">Abrir enlace de la reunión</a>` : `<p class="vacio">No tienes entrevistas programadas.</p>`;
+
+    const pintarNotificaciones = () => {
+      UI.$("#lista-notif").innerHTML = estado.notificaciones.slice(0, 5).map(n => `
+        <div class="notificacion ${n.leida ? "leida" : ""}"><span class="bola" aria-hidden="true"></span><div><b>${UI.esc(n.titulo)}</b><small>${UI.esc(n.texto)} · ${n.hace}</small></div></div>`).join("");
+    };
+    pintarNotificaciones();
+    UI.$("#marcar-leidas").addEventListener("click", () => {
+      estado.notificaciones.forEach(n => n.leida = true);
+      TB.persistir();
+      pintarNotificaciones();
+      UI.layout("dashboard.html");
+      UI.toast("Notificaciones marcadas como leídas");
+    });
+  </script>
+</body>
+</html>

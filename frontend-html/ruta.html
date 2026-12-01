@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi ruta de cursos · TalentBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script src="js/datos.js"></script>
+  <script src="js/app.js"></script>
+  <script>UI.proteger();</script>
+</head>
+<body>
+  <div class="app">
+    <aside class="lateral" id="lateral"></aside>
+    <div class="principal">
+      <header class="superior" id="superior"></header>
+      <main class="contenido">
+        <div class="encabezado">
+          <div>
+            <div class="migas">Vacantes y postulaciones</div>
+            <h1>Mi ruta de cursos</h1>
+            <p>Cursos gratuitos del SENA que cierran las habilidades que te piden. Al completarlos se suman a tu perfil y sube tu compatibilidad.</p>
+          </div>
+        </div>
+        <div class="grid-dash">
+          <section class="tarjeta" aria-labelledby="t-cursos"><h2 id="t-cursos">Cursos en mi ruta</h2><div id="cursos"></div></section>
+          <section class="tarjeta" aria-labelledby="t-impacto"><h2 id="t-impacto">Impacto en mis vacantes</h2><ul class="lista" id="impacto"></ul></section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    UI.layout("ruta.html");
+    const { estado } = TB;
+    const etiquetas = { sugerido: ["Sugerido", ""], inscrito: ["Inscrito", "chip-azul"], en_curso: ["En curso", "chip-ambar"], completado: ["Completado", "chip-verde"], abandonado: ["Abandonado", "chip-rojo"] };
+
+    const pintar = () => {
+      UI.$("#cursos").innerHTML = estado.ruta.map(r => {
+        const c = TB.curso(r.curso);
+        const [t, cls] = etiquetas[r.estado];
+        const acciones = r.estado === "completado" ? "" : r.estado === "sugerido"
+          ? `<button class="btn btn-primario btn-sm" data-accion="iniciar" data-id="${c.id}">Empezar</button>`
+          : `<button class="btn btn-secundario btn-sm" data-accion="avanzar" data-id="${c.id}">+20 %</button><button class="btn btn-exito btn-sm" data-accion="completar" data-id="${c.id}">Marcar completado</button>`;
+        return `<div class="curso">
+          <div class="curso-top"><span><b>${UI.esc(c.nombre)}</b><small>SENA Sofía Plus · ${c.horas} h · gratis · otorga ${c.habilidades.map(h => TB.habilidades[h]).join(", ") || "certificado"}</small></span><span class="chip ${cls}">${t}</span></div>
+          <div class="barra ${r.progreso === 100 ? "verde" : ""}" role="progressbar" aria-label="Progreso" aria-valuenow="${r.progreso}" aria-valuemin="0" aria-valuemax="100"><i style="width:${r.progreso}%"></i></div>
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><small style="flex:1;color:var(--gris-500)">${r.progreso} % · para ${UI.esc(TB.vacante(r.vacante).cargo)}</small>${acciones}</div>
+        </div>`;
+      }).join("") || '<p class="vacio">Aún no tienes cursos. Abre una vacante y agrega los que te sugerimos.</p>';
+
+      UI.$("#impacto").innerHTML = [...new Set(estado.ruta.map(r => r.vacante))].map(id => {
+        const v = TB.vacante(id);
+        const c = TB.compatibilidad(v).total;
+        return `<li><a class="fila" href="vacantes.html?id=${id}" style="color:inherit;text-decoration:none">${UI.logo(TB.empresa(v.empresa))}<span class="info"><b>${UI.esc(v.cargo)}</b><small>${UI.esc(TB.empresa(v.empresa).nombre)}</small></span><span class="match"><b class="${TB.nivel(c)}">${Math.round(c)}%</b><small>hoy</small></span></a></li>`;
+      }).join("");
+    };
+
+    UI.$("#cursos").addEventListener("click", e => {
+      const b = e.target.closest("[data-accion]");
+      if (!b) return;
+      const id = +b.dataset.id;
+      const r = estado.ruta.find(x => x.curso === id);
+      if (b.dataset.accion === "iniciar") {
+        r.estado = "en_curso";
+        r.progreso = 10;
+        TB.persistir();
+        UI.toast("¡Listo! Inscríbete en Sofía Plus y registra aquí tu avance.");
+      } else if (b.dataset.accion === "avanzar") {
+        r.progreso = Math.min(80, r.progreso + 20);
+        TB.persistir();
+      } else {
+        const v = TB.vacante(r.vacante);
+        const antes = TB.compatibilidad(v).total;
+        TB.completarCurso(id);
+        const despues = TB.compatibilidad(v).total;
+        UI.toast(`Habilidad agregada. ${v.cargo}: ${Math.round(antes)} % → ${Math.round(despues)} %`);
+        UI.layout("ruta.html");
+      }
+      pintar();
+    });
+
+    pintar();
+  </script>
+</body>
+</html>

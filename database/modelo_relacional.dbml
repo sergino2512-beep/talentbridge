@@ -1,0 +1,796 @@
+Project talentbridge {
+  database_type: 'PostgreSQL'
+  Note: 'Modelo relacional de TalentBridge'
+}
+
+Enum rol_usuario {
+  "candidato"
+  "empresa"
+  "administrador"
+}
+
+Enum estado_cuenta {
+  "pendiente_verificacion"
+  "activa"
+  "bloqueada"
+  "suspendida"
+  "eliminada"
+}
+
+Enum modalidad_laboral {
+  "presencial"
+  "remoto"
+  "hibrido"
+}
+
+Enum nivel_educativo {
+  "bachiller"
+  "tecnico"
+  "tecnologo"
+  "profesional"
+  "especializacion"
+  "maestria"
+  "doctorado"
+  "curso"
+}
+
+Enum nivel_idioma {
+  "A1"
+  "A2"
+  "B1"
+  "B2"
+  "C1"
+  "C2"
+  "nativo"
+}
+
+Enum estado_vacante {
+  "pendiente_aprobacion"
+  "activa"
+  "inactiva"
+  "cerrada"
+  "rechazada"
+  "eliminada"
+}
+
+Enum estado_postulacion {
+  "recibida"
+  "en_revision"
+  "preseleccionado"
+  "entrevista"
+  "seleccionado"
+  "rechazado"
+  "cancelada"
+}
+
+Enum estado_entrevista {
+  "programada"
+  "confirmada"
+  "reprogramada"
+  "cancelada"
+  "realizada"
+}
+
+Enum modalidad_entrevista {
+  "presencial"
+  "virtual"
+  "telefonica"
+}
+
+Enum tipo_notificacion {
+  "nueva_postulacion"
+  "cambio_estado"
+  "preseleccion"
+  "seleccion"
+  "rechazo"
+  "entrevista"
+  "mensaje"
+  "vacante_por_vencer"
+  "vacante_recomendada"
+  "cuenta"
+  "reporte"
+  "curso_sugerido"
+  "curso_completado"
+  "preentrevista"
+  "calificacion_empresa"
+}
+
+Enum objetivo_reporte {
+  "vacante"
+  "empresa"
+  "usuario"
+}
+
+Enum estado_reporte {
+  "pendiente"
+  "en_revision"
+  "resuelto"
+  "descartado"
+}
+
+Enum estado_solicitud {
+  "pendiente"
+  "procesada"
+  "rechazada"
+}
+
+Enum estado_curso_candidato {
+  "sugerido"
+  "inscrito"
+  "en_curso"
+  "completado"
+  "abandonado"
+}
+
+Enum modalidad_curso {
+  "virtual"
+  "presencial"
+  "mixta"
+}
+
+Enum estado_preentrevista {
+  "pendiente"
+  "en_progreso"
+  "completada"
+  "expirada"
+}
+
+Table usuarios {
+  id uuid [pk, note: 'Identificador único']
+  correo citext [not null, unique, note: 'Correo de acceso, único y sin distinguir mayúsculas']
+  rol rol_usuario [not null, note: 'candidato, empresa o administrador']
+  estado estado_cuenta [not null, default: `'pendiente_verificacion'::estado_cuenta`, note: 'pendiente_verificacion, activa, bloqueada, suspendida o eliminada']
+  motivo_estado varchar(500) [note: 'Motivo de la suspensión o bloqueo']
+  telefono varchar(20) [note: 'Teléfono de contacto']
+  intentos_fallidos smallint [not null, default: `0`, note: 'Intentos de inicio de sesión fallidos seguidos']
+  bloqueado_hasta timestamptz [note: 'Fin del bloqueo temporal por intentos fallidos']
+  ultimo_acceso timestamptz [note: 'Último inicio de sesión exitoso']
+  acepta_tratamiento_datos boolean [not null, note: 'Aceptó la política de datos (obligatorio)']
+  fecha_aceptacion_datos timestamptz [not null, default: `now()`, note: 'Cuándo aceptó la política de datos']
+  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
+  actualizado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de la última modificación (la actualiza un trigger)']
+  Note: 'Cuenta de acceso de cada persona o empresa. Su id es el mismo de Supabase Auth'
+}
+
+Table configuracion_sistema {
+  clave varchar(60) [pk, note: 'Nombre del parámetro']
+  valor varchar(200) [not null, note: 'Valor del parámetro']
+  descripcion varchar(255) [note: 'Descripción']
+  Note: 'Parámetros del sistema que el administrador puede ajustar'
+}
+
+Table auditoria {
+  id bigint [pk, default: `nextval('auditoria_id_seq'::regclass)`, note: 'Identificador único']
+  usuario_id uuid [note: 'Referencia a usuarios']
+  accion varchar(60) [not null, note: 'Acción realizada (aprobar_vacante, suspender_usuario...)']
+  entidad varchar(40) [not null, note: 'Tipo de registro afectado']
+  entidad_id uuid [note: 'Id del registro afectado']
+  detalle jsonb [not null, default: `'{}'::jsonb`, note: 'Datos antes y después del cambio en JSON']
+  ip inet [note: 'Dirección IP de origen']
+  fecha timestamptz [not null, default: `now()`, note: 'Fecha y hora del registro']
+  Note: 'Registro de acciones sensibles y decisiones del administrador'
+}
+
+Table candidatos {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  usuario_id uuid [not null, unique, note: 'Referencia a usuarios']
+  nombres varchar(80) [not null, note: 'Nombres del candidato']
+  apellidos varchar(80) [not null, note: 'Apellidos del candidato']
+  ciudad_id integer [note: 'Referencia a ciudades']
+  foto_url text [note: 'URL de la foto en el bucket imagenes']
+  titular_profesional varchar(120) [note: 'Frase corta que resume su perfil']
+  descripcion_profesional varchar(2000) [note: 'Resumen profesional']
+  salario_esperado numeric(12,2) [note: 'Aspiración salarial en COP']
+  modalidades_preferidas modalidad_laboral[] [not null, default: `'{}'::modalidad_laboral[]`, note: 'Lista de modalidades que acepta (presencial, remoto, híbrido)']
+  disponible boolean [not null, default: `true`, note: 'Si está buscando empleo']
+  fecha_disponibilidad date [note: 'Desde cuándo puede empezar']
+  visible_en_busquedas boolean [not null, default: `true`, note: 'Si las empresas lo pueden encontrar']
+  mostrar_telefono boolean [not null, default: `false`, note: 'Privacidad: mostrar teléfono a empresas']
+  mostrar_correo boolean [not null, default: `false`, note: 'Privacidad: mostrar correo a empresas']
+  bloqueado_postulaciones_hasta timestamptz [note: 'Fin del bloqueo de 30 días por abandonar un proceso']
+  motivo_bloqueo varchar(255) [note: 'Por qué se bloquearon sus postulaciones']
+  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
+  actualizado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de la última modificación (la actualiza un trigger)']
+  Note: 'Perfil principal del candidato'
+}
+
+Table formaciones_academicas {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  candidato_id uuid [not null, note: 'Referencia a candidatos']
+  institucion varchar(150) [not null, note: 'Institución educativa']
+  programa varchar(150) [not null, note: 'Programa cursado']
+  nivel nivel_educativo [not null, note: 'Nivel educativo (bachiller a doctorado)']
+  titulo varchar(150) [note: 'Título obtenido']
+  fecha_inicio date [not null, note: 'Fecha de inicio']
+  fecha_fin date [note: 'Fecha de finalización (no anterior al inicio)']
+  en_curso boolean [not null, default: `false`, note: 'Si todavía lo está cursando']
+  Note: 'Estudios realizados o en curso del candidato'
+}
+
+Table experiencias_laborales {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  candidato_id uuid [not null, note: 'Referencia a candidatos']
+  empresa varchar(150) [not null, note: 'Empresa donde trabajó']
+  cargo varchar(120) [not null, note: 'Cargo desempeñado']
+  funciones varchar(2000) [note: 'Funciones principales']
+  fecha_inicio date [not null, note: 'Fecha de ingreso']
+  fecha_fin date [note: 'Fecha de retiro']
+  trabajo_actual boolean [not null, default: `false`, note: 'Si sigue trabajando ahí']
+  Note: 'Empleos anteriores y actual del candidato'
+}
+
+Table candidato_habilidades {
+  candidato_id uuid [note: 'Referencia a candidatos']
+  habilidad_id integer [note: 'Referencia a habilidades']
+  nivel smallint [not null, default: `3`, note: 'Dominio de 1 (básico) a 5 (experto)']
+  indexes {
+    (candidato_id, habilidad_id) [pk]
+  }
+  Note: 'Habilidades del candidato con su nivel (N:M candidatos-habilidades)'
+}
+
+Table candidato_idiomas {
+  candidato_id uuid [note: 'Referencia a candidatos']
+  idioma_id smallint [note: 'Referencia a idiomas']
+  nivel nivel_idioma [not null, note: 'Nivel MCER A1 a C2 o nativo']
+  indexes {
+    (candidato_id, idioma_id) [pk]
+  }
+  Note: 'Idiomas del candidato con nivel MCER (N:M)'
+}
+
+Table candidato_areas_interes {
+  candidato_id uuid [note: 'Referencia a candidatos']
+  area_id smallint [note: 'Referencia a areas_profesionales']
+  cargo_deseado varchar(120) [note: 'Cargo que busca en esa área']
+  indexes {
+    (candidato_id, area_id) [pk]
+  }
+  Note: 'Áreas profesionales y cargos que le interesan al candidato (N:M)'
+}
+
+Table candidato_tipos_empleo {
+  candidato_id uuid [note: 'Referencia a candidatos']
+  tipo_empleo_id smallint [note: 'Referencia a tipos_empleo']
+  indexes {
+    (candidato_id, tipo_empleo_id) [pk]
+  }
+  Note: 'Jornadas que acepta el candidato (N:M)'
+}
+
+Table hojas_vida {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  candidato_id uuid [not null, note: 'Referencia a candidatos']
+  ruta_archivo text [not null, unique, note: 'Ruta del archivo en el bucket privado hojas-vida']
+  nombre_original varchar(255) [not null, note: 'Nombre con que se subió']
+  tipo_mime varchar(100) [not null, note: 'PDF o DOCX']
+  tamano_bytes integer [not null, note: 'Tamaño del archivo (máximo 5 MB)']
+  es_actual boolean [not null, default: `true`, note: 'Versión vigente (solo una por candidato)']
+  subido_en timestamptz [not null, default: `now()`, note: 'Fecha de carga']
+  Note: 'Archivos de hoja de vida subidos a Storage, con una sola versión actual'
+}
+
+Table empresas {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  usuario_id uuid [not null, unique, note: 'Referencia a usuarios']
+  razon_social varchar(150) [not null, note: 'Razón social']
+  nit varchar(15) [not null, unique, note: 'NIT único con dígito de verificación']
+  sector_id smallint [not null, note: 'Referencia a sectores_economicos']
+  descripcion varchar(2000) [note: 'Descripción']
+  correo_contacto citext [note: 'Correo de contacto público']
+  telefono_contacto varchar(20) [note: 'Teléfono de contacto']
+  sitio_web varchar(255) [note: 'Página web']
+  redes_sociales jsonb [not null, default: `'{}'::jsonb`, note: 'Enlaces a redes en JSON']
+  direccion varchar(200) [note: 'Dirección de la sede']
+  ciudad_id integer [note: 'Referencia a ciudades']
+  logo_url text [note: 'URL del logo en el bucket imagenes']
+  verificada boolean [not null, default: `false`, note: 'Si el administrador verificó la empresa']
+  verificada_por uuid [note: 'Administrador que la verificó']
+  verificada_en timestamptz [note: 'Fecha de verificación']
+  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
+  actualizado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de la última modificación (la actualiza un trigger)']
+  Note: 'Perfil de la empresa empleadora'
+}
+
+Table vacantes {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  empresa_id uuid [not null, note: 'Referencia a empresas']
+  area_id smallint [note: 'Referencia a areas_profesionales']
+  cargo varchar(120) [not null, note: 'Nombre del cargo']
+  descripcion varchar(5000) [not null, note: 'Descripción del cargo (mínimo 50 caracteres)']
+  experiencia_minima_anios smallint [not null, default: `0`, note: 'Años de experiencia exigidos']
+  salario_min numeric(12,2) [note: 'Salario mínimo ofrecido en COP']
+  salario_max numeric(12,2) [note: 'Salario máximo (mayor o igual al mínimo)']
+  salario_a_convenir boolean [not null, default: `false`, note: 'Si el salario se acuerda en la entrevista']
+  modalidad modalidad_laboral [not null, note: 'Presencial, remoto o híbrido']
+  ciudad_id integer [note: 'Referencia a ciudades']
+  direccion varchar(200) [note: 'Dirección del lugar de trabajo']
+  tipo_contrato_id smallint [not null, note: 'Referencia a tipos_contrato']
+  tipo_empleo_id smallint [note: 'Referencia a tipos_empleo']
+  cupo_maximo_postulaciones integer [note: 'Máximo de postulaciones que recibe']
+  estado estado_vacante [not null, default: `'pendiente_aprobacion'::estado_vacante`, note: 'pendiente_aprobacion, activa, inactiva, cerrada, rechazada o eliminada']
+  motivo_rechazo varchar(500) [note: 'Motivo si el administrador la rechaza']
+  revisada_por uuid [note: 'Administrador que la aprobó o rechazó']
+  fecha_publicacion timestamptz [note: 'Cuándo quedó activa']
+  fecha_limite date [not null, note: 'Último día para postularse']
+  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
+  actualizado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de la última modificación (la actualiza un trigger)']
+  busqueda tsvector [note: 'Índice de texto completo en español (columna generada)']
+  Note: 'Ofertas de empleo publicadas por las empresas'
+}
+
+Table vacante_requisitos {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  vacante_id uuid [not null, note: 'Referencia a vacantes']
+  descripcion varchar(300) [not null, note: 'Texto del requisito']
+  indexes {
+    (vacante_id, descripcion) [unique]
+  }
+  Note: 'Requisitos en texto de cada vacante'
+}
+
+Table vacante_habilidades {
+  vacante_id uuid [note: 'Referencia a vacantes']
+  habilidad_id integer [note: 'Referencia a habilidades']
+  obligatoria boolean [not null, default: `true`, note: 'Si cuenta para la compatibilidad (true) o es deseable']
+  indexes {
+    (vacante_id, habilidad_id) [pk]
+  }
+  Note: 'Habilidades que pide la vacante; base del cálculo de compatibilidad'
+}
+
+Table postulaciones {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  candidato_id uuid [not null, note: 'Referencia a candidatos']
+  vacante_id uuid [not null, note: 'Referencia a vacantes']
+  hoja_vida_id uuid [note: 'Referencia a hojas_vida']
+  estado estado_postulacion [not null, default: `'recibida'::estado_postulacion`, note: 'recibida, en_revision, preseleccionado, entrevista, seleccionado, rechazado o cancelada']
+  compatibilidad numeric(5,2) [note: 'Porcentaje 0-100 calculado por fn_calcular_compatibilidad']
+  fecha_postulacion timestamptz [not null, default: `now()`, note: 'Fecha del servidor al postularse']
+  actualizado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de la última modificación (la actualiza un trigger)']
+  indexes {
+    (candidato_id, vacante_id) [unique]
+  }
+  Note: 'Postulación de un candidato a una vacante (resuelve N:M candidatos-vacantes)'
+}
+
+Table historial_estados_postulacion {
+  id bigint [pk, default: `nextval('historial_estados_postulacion_id_seq'::regclass)`, note: 'Identificador único']
+  postulacion_id uuid [not null, note: 'Referencia a postulaciones']
+  estado_anterior estado_postulacion [note: 'Estado antes del cambio']
+  estado_nuevo estado_postulacion [not null, note: 'Estado después del cambio']
+  cambiado_por uuid [note: 'Usuario que hizo el cambio']
+  observacion varchar(500) [note: 'Comentario del cambio']
+  fecha timestamptz [not null, default: `now()`, note: 'Fecha y hora del registro']
+  Note: 'Cada cambio de estado de una postulación con autor y fecha'
+}
+
+Table entrevistas {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  postulacion_id uuid [not null, note: 'Referencia a postulaciones']
+  fecha_hora timestamptz [not null, note: 'Fecha y hora de la entrevista']
+  duracion_minutos smallint [not null, default: `30`, note: 'Duración entre 10 y 480 minutos']
+  modalidad modalidad_entrevista [not null, note: 'Presencial, virtual o telefónica']
+  lugar_o_enlace varchar(300) [not null, note: 'Dirección o enlace de la reunión']
+  estado estado_entrevista [not null, default: `'programada'::estado_entrevista`, note: 'programada, confirmada, reprogramada, cancelada o realizada']
+  observaciones varchar(2000) [note: 'Notas de la empresa']
+  creada_por uuid [not null, note: 'Usuario de la empresa que la creó']
+  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
+  actualizado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de la última modificación (la actualiza un trigger)']
+  Note: 'Entrevistas programadas dentro de una postulación'
+}
+
+Table historial_entrevistas {
+  id bigint [pk, default: `nextval('historial_entrevistas_id_seq'::regclass)`, note: 'Identificador único']
+  entrevista_id uuid [not null, note: 'Referencia a entrevistas']
+  accion varchar(30) [not null, note: 'reprogramada o cancelada']
+  fecha_hora_anterior timestamptz [note: 'Fecha antes del cambio']
+  fecha_hora_nueva timestamptz [note: 'Fecha después del cambio']
+  realizado_por uuid [note: 'Quién hizo el cambio']
+  fecha timestamptz [not null, default: `now()`, note: 'Fecha y hora del registro']
+  Note: 'Reprogramaciones y cancelaciones de entrevistas'
+}
+
+Table conversaciones {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  postulacion_id uuid [not null, unique, note: 'Referencia a postulaciones']
+  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
+  Note: 'Canal de mensajes único por postulación'
+}
+
+Table mensajes {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  conversacion_id uuid [not null, note: 'Referencia a conversaciones']
+  remitente_id uuid [not null, note: 'Usuario que envía']
+  contenido varchar(2000) [not null, note: 'Texto del mensaje']
+  enviado_en timestamptz [not null, default: `now()`, note: 'Fecha de envío']
+  leido_en timestamptz [note: 'Fecha de lectura (nulo si no se ha leído)']
+  Note: 'Mensajes entre candidato y empresa'
+}
+
+Table notificaciones {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  usuario_id uuid [not null, note: 'Referencia a usuarios']
+  tipo tipo_notificacion [not null, note: 'Tipo de aviso']
+  titulo varchar(150) [not null, note: 'Título visible']
+  mensaje varchar(500) [not null, note: 'Texto del aviso']
+  entidad varchar(40) [note: 'Tipo de registro al que lleva el aviso']
+  entidad_id uuid [note: 'Id del registro al que lleva el aviso']
+  leida boolean [not null, default: `false`, note: 'Si ya se leyó']
+  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
+  Note: 'Avisos dentro de la aplicación'
+}
+
+Table preferencias_notificacion {
+  usuario_id uuid [note: 'Referencia a usuarios']
+  tipo tipo_notificacion [note: 'Tipo de aviso']
+  en_app boolean [not null, default: `true`, note: 'Recibir dentro de la aplicación']
+  por_correo boolean [not null, default: `true`, note: 'Recibir por correo']
+  indexes {
+    (usuario_id, tipo) [pk]
+  }
+  Note: 'Qué avisos recibe cada usuario y por qué canal'
+}
+
+Table favoritos {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  candidato_id uuid [not null, note: 'Referencia a candidatos']
+  vacante_id uuid [not null, note: 'Referencia a vacantes']
+  guardado_en timestamptz [not null, default: `now()`, note: 'Fecha en que se guardó']
+  indexes {
+    (candidato_id, vacante_id) [unique]
+  }
+  Note: 'Vacantes guardadas por el candidato'
+}
+
+Table reportes {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  reportante_id uuid [not null, note: 'Usuario que reporta']
+  objetivo objetivo_reporte [not null, note: 'vacante, empresa o usuario']
+  vacante_id uuid [note: 'Referencia a vacantes']
+  usuario_reportado_id uuid [note: 'Usuario o empresa reportada']
+  motivo varchar(1000) [not null, note: 'Motivo escrito por el usuario']
+  estado estado_reporte [not null, default: `'pendiente'::estado_reporte`, note: 'Estado actual']
+  resolucion varchar(1000) [note: 'Decisión del administrador']
+  resuelto_por uuid [note: 'Administrador que resolvió']
+  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
+  resuelto_en timestamptz [note: 'Fecha de resolución']
+  Note: 'Denuncias de vacantes, empresas o usuarios'
+}
+
+Table solicitudes_eliminacion {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  usuario_id uuid [not null, note: 'Referencia a usuarios']
+  motivo varchar(500) [note: 'Motivo escrito por el usuario']
+  estado estado_solicitud [not null, default: `'pendiente'::estado_solicitud`, note: 'Estado actual']
+  solicitada_en timestamptz [not null, default: `now()`, note: 'Fecha de la solicitud']
+  procesada_en timestamptz [note: 'Fecha en que se procesó']
+  Note: 'Solicitudes de borrado de cuenta (Ley 1581 de 2012)'
+}
+
+Table departamentos {
+  id smallint [pk, default: `nextval('departamentos_id_seq'::regclass)`, note: 'Identificador único']
+  nombre varchar(80) [not null, unique, note: 'Nombre']
+  Note: 'Departamentos de Colombia'
+}
+
+Table ciudades {
+  id integer [pk, default: `nextval('ciudades_id_seq'::regclass)`, note: 'Identificador único']
+  departamento_id smallint [not null, note: 'Referencia a departamentos']
+  nombre varchar(80) [not null, note: 'Nombre']
+  indexes {
+    (departamento_id, nombre) [unique]
+  }
+  Note: 'Ciudades por departamento'
+}
+
+Table sectores_economicos {
+  id smallint [pk, default: `nextval('sectores_economicos_id_seq'::regclass)`, note: 'Identificador único']
+  nombre varchar(100) [not null, unique, note: 'Nombre']
+  Note: 'Sectores económicos de las empresas'
+}
+
+Table areas_profesionales {
+  id smallint [pk, default: `nextval('areas_profesionales_id_seq'::regclass)`, note: 'Identificador único']
+  nombre varchar(100) [not null, unique, note: 'Nombre']
+  Note: 'Áreas profesionales para vacantes e intereses'
+}
+
+Table habilidades {
+  id integer [pk, default: `nextval('habilidades_id_seq'::regclass)`, note: 'Identificador único']
+  nombre varchar(80) [not null, unique, note: 'Nombre']
+  categoria varchar(60) [note: 'Grupo: Frontend, Backend, Datos, Blandas...']
+  Note: 'Habilidades técnicas y blandas permitidas'
+}
+
+Table idiomas {
+  id smallint [pk, default: `nextval('idiomas_id_seq'::regclass)`, note: 'Identificador único']
+  nombre varchar(60) [not null, unique, note: 'Nombre']
+  Note: 'Idiomas permitidos'
+}
+
+Table tipos_contrato {
+  id smallint [pk, default: `nextval('tipos_contrato_id_seq'::regclass)`, note: 'Identificador único']
+  nombre varchar(80) [not null, unique, note: 'Nombre']
+  Note: 'Tipos de contrato laboral en Colombia'
+}
+
+Table tipos_empleo {
+  id smallint [pk, default: `nextval('tipos_empleo_id_seq'::regclass)`, note: 'Identificador único']
+  nombre varchar(60) [not null, unique, note: 'Nombre']
+  Note: 'Jornadas: tiempo completo, medio tiempo, prácticas...'
+}
+
+Table cursos {
+  id integer [pk, default: `nextval('cursos_id_seq'::regclass)`, note: 'Identificador único']
+  nombre varchar(200) [not null, note: 'Nombre']
+  proveedor varchar(100) [not null, default: `'SENA - Sofía Plus'::character varying`, note: 'Quién ofrece el curso']
+  url varchar(300) [not null, note: 'Enlace de inscripción']
+  duracion_horas smallint [not null, note: 'Duración en horas']
+  modalidad modalidad_curso [not null, default: `'virtual'::modalidad_curso`, note: 'Virtual, presencial o mixta']
+  gratuito boolean [not null, default: `true`, note: 'Si no tiene costo']
+  certificable boolean [not null, default: `true`, note: 'Si entrega certificado']
+  activo boolean [not null, default: `true`, note: 'Si se sigue ofreciendo']
+  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
+  indexes {
+    (proveedor, nombre) [unique]
+  }
+  Note: 'Cursos gratuitos (SENA Sofía Plus y otros) para cerrar brechas de habilidades'
+}
+
+Table curso_habilidades {
+  curso_id integer [note: 'Referencia a cursos']
+  habilidad_id integer [note: 'Referencia a habilidades']
+  nivel_que_otorga smallint [not null, default: `3`, note: 'Nivel de la habilidad que se suma al perfil al completar el curso']
+  indexes {
+    (curso_id, habilidad_id) [pk]
+  }
+  Note: 'Habilidades que otorga cada curso y con qué nivel'
+}
+
+Table candidato_cursos {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  candidato_id uuid [not null, note: 'Referencia a candidatos']
+  curso_id integer [not null, note: 'Referencia a cursos']
+  vacante_objetivo_id uuid [note: 'Vacante que originó la sugerencia del curso']
+  estado estado_curso_candidato [not null, default: `'sugerido'::estado_curso_candidato`, note: 'sugerido, inscrito, en_curso, completado o abandonado']
+  progreso smallint [not null, default: `0`, note: 'Avance de 0 a 100 %']
+  fecha_inicio date [note: 'Inicio del curso']
+  fecha_fin date [note: 'Finalización del curso']
+  certificado_url text [note: 'Certificado subido por el candidato']
+  actualizado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de la última modificación (la actualiza un trigger)']
+  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
+  indexes {
+    (candidato_id, curso_id) [unique]
+  }
+  Note: 'Ruta de aprendizaje del candidato: cursos sugeridos, en curso y completados'
+}
+
+Table referencias_insercion {
+  id integer [pk, default: `nextval('referencias_insercion_id_seq'::regclass)`, note: 'Identificador único']
+  nivel nivel_educativo [not null, note: 'Nivel educativo']
+  area_id smallint [note: 'Referencia a areas_profesionales']
+  dias_promedio integer [not null, note: 'Días promedio hasta conseguir empleo']
+  fuente varchar(200) [not null, note: 'Origen del dato']
+  anio smallint [not null, note: 'Año del dato']
+  indexes {
+    (nivel, area_id, anio) [unique]
+  }
+  Note: 'Días promedio para conseguir empleo por nivel educativo (datos de la investigación)'
+}
+
+Table indices_empleabilidad {
+  id bigint [pk, default: `nextval('indices_empleabilidad_id_seq'::regclass)`, note: 'Identificador único']
+  candidato_id uuid [not null, note: 'Referencia a candidatos']
+  puntaje numeric(5,2) [not null, note: 'Índice de 0 a 100']
+  dias_estimados integer [not null, note: 'Días estimados para conseguir empleo']
+  factores jsonb [not null, default: `'{}'::jsonb`, note: 'Puntaje por factor (perfil, mercado, formación, experiencia, idioma, actividad)']
+  recomendaciones jsonb [not null, default: `'[]'::jsonb`, note: 'Acciones sugeridas para subir el índice']
+  calculado_en timestamptz [not null, default: `now()`, note: 'Fecha del cálculo']
+  Note: 'Histórico del índice de empleabilidad de cada candidato'
+}
+
+Table calificaciones_empresa {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  postulacion_id uuid [not null, unique, note: 'Referencia a postulaciones']
+  candidato_id uuid [not null, note: 'Referencia a candidatos']
+  empresa_id uuid [not null, note: 'Referencia a empresas']
+  puntaje_comunicacion smallint [not null, note: '1 a 5: qué tan clara y oportuna fue la comunicación']
+  puntaje_trato smallint [not null, note: '1 a 5: trato recibido']
+  puntaje_cumplimiento smallint [not null, note: '1 a 5: cumplimiento de tiempos y lo ofrecido']
+  recibio_retroalimentacion boolean [not null, default: `false`, note: 'Si la empresa explicó el resultado']
+  comentario varchar(1000) [note: 'Opinión del candidato']
+  anonima boolean [not null, default: `true`, note: 'Ocultar el nombre del candidato']
+  visible boolean [not null, default: `true`, note: 'El administrador puede ocultarla si es abusiva']
+  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
+  Note: 'Calificación que da el candidato a la empresa sobre el proceso'
+}
+
+Table banco_preguntas {
+  id integer [pk, default: `nextval('banco_preguntas_id_seq'::regclass)`, note: 'Identificador único']
+  area_id smallint [note: 'Referencia a areas_profesionales']
+  habilidad_id integer [note: 'Referencia a habilidades']
+  tipo varchar(20) [not null, note: 'Técnica, conductual o situacional']
+  pregunta varchar(500) [not null, unique, note: 'Texto de la pregunta']
+  activa boolean [not null, default: `true`, note: 'Si se usa en nuevas pre-entrevistas']
+  Note: 'Preguntas para pre-entrevistas por área o habilidad'
+}
+
+Table preentrevistas {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
+  postulacion_id uuid [not null, unique, note: 'Referencia a postulaciones']
+  estado estado_preentrevista [not null, default: `'pendiente'::estado_preentrevista`, note: 'pendiente, en_progreso, completada o expirada']
+  puntaje numeric(5,2) [note: 'Puntaje global 0-100 dado por la IA']
+  resumen varchar(3000) [note: 'Resumen para la empresa generado por IA']
+  fortalezas jsonb [not null, default: `'[]'::jsonb`, note: 'Fortalezas detectadas (JSON)']
+  alertas jsonb [not null, default: `'[]'::jsonb`, note: 'Puntos a revisar en la entrevista (JSON)']
+  modelo_ia varchar(60) [note: 'Modelo de IA que evaluó']
+  vence_en timestamptz [not null, default: `(now() + '5 days'::interval)`, note: 'Fecha límite para responder']
+  iniciada_en timestamptz [note: 'Cuándo empezó a responder']
+  completada_en timestamptz [note: 'Cuándo terminó']
+  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
+  Note: 'Pre-entrevista de una postulación con el resumen generado por IA'
+}
+
+Table preentrevista_respuestas {
+  id bigint [pk, default: `nextval('preentrevista_respuestas_id_seq'::regclass)`, note: 'Identificador único']
+  preentrevista_id uuid [not null, note: 'Referencia a preentrevistas']
+  pregunta_id integer [note: 'Referencia a banco_preguntas']
+  orden smallint [not null, note: 'Posición de la pregunta']
+  pregunta varchar(500) [not null, note: 'Texto de la pregunta (copia)']
+  respuesta varchar(4000) [note: 'Respuesta del candidato']
+  puntaje smallint [note: 'Calificación 0-10 de la IA']
+  retroalimentacion varchar(1000) [note: 'Comentario de la IA sobre la respuesta']
+  respondida_en timestamptz [note: 'Fecha de la respuesta']
+  indexes {
+    (preentrevista_id, orden) [unique]
+  }
+  Note: 'Preguntas y respuestas de cada pre-entrevista con su evaluación'
+}
+
+Ref: ciudades.departamento_id > departamentos.id
+Ref: vacante_requisitos.vacante_id > vacantes.id [delete: cascade]
+Ref: candidatos.usuario_id - usuarios.id [delete: cascade]
+Ref: candidatos.ciudad_id > ciudades.id
+Ref: formaciones_academicas.candidato_id > candidatos.id [delete: cascade]
+Ref: hojas_vida.candidato_id > candidatos.id [delete: cascade]
+Ref: experiencias_laborales.candidato_id > candidatos.id [delete: cascade]
+Ref: candidato_habilidades.candidato_id > candidatos.id [delete: cascade]
+Ref: candidato_habilidades.habilidad_id > habilidades.id
+Ref: candidato_idiomas.candidato_id > candidatos.id [delete: cascade]
+Ref: candidato_idiomas.idioma_id > idiomas.id
+Ref: candidato_areas_interes.candidato_id > candidatos.id [delete: cascade]
+Ref: candidato_areas_interes.area_id > areas_profesionales.id
+Ref: candidato_tipos_empleo.candidato_id > candidatos.id [delete: cascade]
+Ref: candidato_tipos_empleo.tipo_empleo_id > tipos_empleo.id
+Ref: empresas.usuario_id - usuarios.id [delete: cascade]
+Ref: empresas.sector_id > sectores_economicos.id
+Ref: empresas.ciudad_id > ciudades.id
+Ref: empresas.verificada_por > usuarios.id
+Ref: vacantes.empresa_id > empresas.id [delete: cascade]
+Ref: vacantes.area_id > areas_profesionales.id
+Ref: vacantes.ciudad_id > ciudades.id
+Ref: vacantes.tipo_contrato_id > tipos_contrato.id
+Ref: vacantes.tipo_empleo_id > tipos_empleo.id
+Ref: vacantes.revisada_por > usuarios.id
+Ref: vacante_habilidades.vacante_id > vacantes.id [delete: cascade]
+Ref: vacante_habilidades.habilidad_id > habilidades.id
+Ref: favoritos.candidato_id > candidatos.id [delete: cascade]
+Ref: favoritos.vacante_id > vacantes.id [delete: cascade]
+Ref: postulaciones.candidato_id > candidatos.id [delete: restrict]
+Ref: postulaciones.vacante_id > vacantes.id [delete: restrict]
+Ref: postulaciones.hoja_vida_id > hojas_vida.id [delete: set null]
+Ref: historial_estados_postulacion.postulacion_id > postulaciones.id [delete: cascade]
+Ref: historial_estados_postulacion.cambiado_por > usuarios.id
+Ref: entrevistas.postulacion_id > postulaciones.id [delete: cascade]
+Ref: entrevistas.creada_por > usuarios.id
+Ref: historial_entrevistas.entrevista_id > entrevistas.id [delete: cascade]
+Ref: historial_entrevistas.realizado_por > usuarios.id
+Ref: conversaciones.postulacion_id - postulaciones.id [delete: cascade]
+Ref: solicitudes_eliminacion.usuario_id > usuarios.id [delete: cascade]
+Ref: auditoria.usuario_id > usuarios.id [delete: set null]
+Ref: mensajes.conversacion_id > conversaciones.id [delete: cascade]
+Ref: mensajes.remitente_id > usuarios.id
+Ref: notificaciones.usuario_id > usuarios.id [delete: cascade]
+Ref: preferencias_notificacion.usuario_id > usuarios.id [delete: cascade]
+Ref: reportes.reportante_id > usuarios.id
+Ref: reportes.vacante_id > vacantes.id [delete: set null]
+Ref: reportes.usuario_reportado_id > usuarios.id [delete: set null]
+Ref: reportes.resuelto_por > usuarios.id
+Ref: curso_habilidades.curso_id > cursos.id [delete: cascade]
+Ref: curso_habilidades.habilidad_id > habilidades.id
+Ref: candidato_cursos.candidato_id > candidatos.id [delete: cascade]
+Ref: candidato_cursos.curso_id > cursos.id
+Ref: candidato_cursos.vacante_objetivo_id > vacantes.id [delete: set null]
+Ref: referencias_insercion.area_id > areas_profesionales.id
+Ref: indices_empleabilidad.candidato_id > candidatos.id [delete: cascade]
+Ref: calificaciones_empresa.postulacion_id - postulaciones.id [delete: cascade]
+Ref: calificaciones_empresa.candidato_id > candidatos.id [delete: cascade]
+Ref: calificaciones_empresa.empresa_id > empresas.id [delete: cascade]
+Ref: banco_preguntas.area_id > areas_profesionales.id
+Ref: banco_preguntas.habilidad_id > habilidades.id
+Ref: preentrevistas.postulacion_id - postulaciones.id [delete: cascade]
+Ref: preentrevista_respuestas.preentrevista_id > preentrevistas.id [delete: cascade]
+Ref: preentrevista_respuestas.pregunta_id > banco_preguntas.id
+
+TableGroup acceso {
+  usuarios
+  configuracion_sistema
+  auditoria
+}
+
+TableGroup candidato {
+  candidatos
+  formaciones_academicas
+  experiencias_laborales
+  candidato_habilidades
+  candidato_idiomas
+  candidato_areas_interes
+  candidato_tipos_empleo
+  hojas_vida
+}
+
+TableGroup empresa {
+  empresas
+}
+
+TableGroup vacantes {
+  vacantes
+  vacante_requisitos
+  vacante_habilidades
+}
+
+TableGroup proceso {
+  postulaciones
+  historial_estados_postulacion
+  entrevistas
+  historial_entrevistas
+}
+
+TableGroup comunicacin {
+  conversaciones
+  mensajes
+  notificaciones
+  preferencias_notificacion
+}
+
+TableGroup interaccin {
+  favoritos
+}
+
+TableGroup moderacin {
+  reportes
+  solicitudes_eliminacion
+}
+
+TableGroup catlogo {
+  departamentos
+  ciudades
+  sectores_economicos
+  areas_profesionales
+  habilidades
+  idiomas
+  tipos_contrato
+  tipos_empleo
+}
+
+TableGroup diferencial_brechas {
+  cursos
+  curso_habilidades
+  candidato_cursos
+}
+
+TableGroup diferencial_empleabilidad {
+  referencias_insercion
+  indices_empleabilidad
+}
+
+TableGroup diferencial_reputacin {
+  calificaciones_empresa
+}
+
+TableGroup diferencial_pre_entrevista_ia {
+  banco_preguntas
+  preentrevistas
+  preentrevista_respuestas
+}

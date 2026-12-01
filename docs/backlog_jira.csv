@@ -1,0 +1,601 @@
+Issue ID,Parent ID,Issue Type,Summary,Description,Priority,Story Points,Sprint,Labels
+1,,Epic,EP-01 Autenticación y usuarios,Épica EP-01. Alcance: RF-01 a RF-11.,High,,,TalentBridge
+2,,Epic,EP-02 Perfil del candidato,Épica EP-02. Alcance: RF-12 a RF-23.,High,,,TalentBridge
+3,,Epic,EP-03 Empresas,Épica EP-03. Alcance: RF-24 a RF-30.,High,,,TalentBridge
+4,,Epic,EP-04 Gestión de vacantes,Épica EP-04. Alcance: RF-31 a RF-44.,High,,,TalentBridge
+5,,Epic,EP-05 Búsqueda de vacantes,Épica EP-05. Alcance: RF-45 a RF-53.,High,,,TalentBridge
+6,,Epic,EP-06 Postulaciones y seguimiento,Épica EP-06. Alcance: RF-54 a RF-63.,High,,,TalentBridge
+7,,Epic,"EP-07 Comunicación: notificaciones, mensajes y entrevistas",Épica EP-07. Alcance: RF-64 a RF-84.,High,,,TalentBridge
+8,,Epic,"EP-08 Administración, reportes y estadísticas",Épica EP-08. Alcance: RF-90 a RF-109.,High,,,TalentBridge
+9,,Epic,EP-09 Match inteligente con IA,Épica EP-09. Alcance: RF-85 a RF-89.,High,,,TalentBridge
+10,,Epic,EP-10 Ruta para cerrar brechas (cursos SENA),Épica EP-10. Alcance: Diferencial.,High,,,TalentBridge
+11,,Epic,EP-11 Índice de empleabilidad,Épica EP-11. Alcance: Diferencial.,High,,,TalentBridge
+12,,Epic,EP-12 Reputación de empresas,Épica EP-12. Alcance: Diferencial.,High,,,TalentBridge
+13,,Epic,EP-13 Pre-entrevista con IA,Épica EP-13. Alcance: Diferencial.,High,,,TalentBridge
+14,1,Story,HU-01 Registrarme como candidato con mi correo y una contraseña segura,"Como visitante, quiero registrarme como candidato con mi correo y una contraseña segura, para crear mi perfil y postularme a vacantes.
+
+Criterios de aceptación:
+- La contraseña exige mínimo 8 caracteres, una mayúscula, un número y un símbolo
+- Debo aceptar la política de tratamiento de datos (Ley 1581) para continuar
+- Si el correo ya existe, el sistema muestra un mensaje y no crea la cuenta
+- Recibo un correo para verificar mi cuenta
+
+Requerimientos: RF-01, RF-09
+Prioridad MoSCoW: Must",Highest,5,Sprint 1 – Acceso y perfil,TalentBridge
+15,1,Story,"HU-02 Registrar mi empresa con NIT, razón social y sector","Como empresa, quiero registrar mi empresa con NIT, razón social y sector, para publicar vacantes.
+
+Criterios de aceptación:
+- El NIT se valida con su formato y no puede repetirse
+- La cuenta queda pendiente de verificación hasta que confirme el correo
+- Se guarda la fecha de aceptación de la política de datos
+
+Requerimientos: RF-02, RF-09
+Prioridad MoSCoW: Must",Highest,5,Sprint 1 – Acceso y perfil,TalentBridge
+16,1,Story,HU-03 Iniciar sesión con mi correo y contraseña,"Como usuario registrado, quiero iniciar sesión con mi correo y contraseña, para entrar al panel de mi rol.
+
+Criterios de aceptación:
+- Con datos correctos entro al dashboard de candidato, empresa o administrador según mi rol
+- Tras 5 intentos fallidos la cuenta se bloquea 15 minutos y se me informa
+- La sesión expira a los 60 minutos y se renueva sin pedirme la clave
+
+Requerimientos: RF-03 a RF-06, RF-10, RF-11
+Prioridad MoSCoW: Must",Highest,5,Sprint 1 – Acceso y perfil,TalentBridge
+17,1,Story,HU-04 Recuperar mi contraseña desde el correo,"Como usuario registrado, quiero recuperar mi contraseña desde el correo, para volver a entrar si la olvido.
+
+Criterios de aceptación:
+- Recibo un enlace de un solo uso que vence en 1 hora
+- La nueva contraseña cumple las mismas reglas del registro
+- Al cambiarla se cierran las sesiones abiertas
+
+Requerimientos: RF-07, RF-08
+Prioridad MoSCoW: Must",Highest,3,Sprint 1 – Acceso y perfil,TalentBridge
+18,2,Story,"HU-05 Completar mis datos personales, ciudad y foto","Como candidato, quiero completar mis datos personales, ciudad y foto, para que las empresas me conozcan.
+
+Criterios de aceptación:
+- Nombres y apellidos son obligatorios
+- La foto acepta JPG o PNG de máximo 2 MB
+- Veo el porcentaje de completitud de mi perfil
+
+Requerimientos: RF-12, RF-13
+Prioridad MoSCoW: Must",Highest,3,Sprint 1 – Acceso y perfil,TalentBridge
+19,2,Story,HU-06 Registrar mi formación académica,"Como candidato, quiero registrar mi formación académica, para demostrar mis estudios.
+
+Criterios de aceptación:
+- La fecha de fin no puede ser anterior a la de inicio
+- Puedo marcar un estudio como en curso sin fecha de fin
+- Puedo editar y eliminar cada registro
+
+Requerimientos: RF-14
+Prioridad MoSCoW: Must",Highest,3,Sprint 1 – Acceso y perfil,TalentBridge
+20,2,Story,HU-07 Registrar mi experiencia laboral,"Como candidato, quiero registrar mi experiencia laboral, para mostrar lo que he hecho.
+
+Criterios de aceptación:
+- Valida fechas igual que la formación
+- Puedo marcar mi trabajo actual
+- Los años de experiencia se calculan solos
+
+Requerimientos: RF-15
+Prioridad MoSCoW: Must",Highest,3,Sprint 1 – Acceso y perfil,TalentBridge
+21,2,Story,HU-08 Agregar habilidades del catálogo con su nivel de 1 a 5,"Como candidato, quiero agregar habilidades del catálogo con su nivel de 1 a 5, para que el match me encuentre vacantes.
+
+Criterios de aceptación:
+- Solo elijo habilidades del catálogo, sin repetir
+- El nivel va de 1 a 5
+- Al cambiar habilidades se recalcula mi compatibilidad
+
+Requerimientos: RF-16
+Prioridad MoSCoW: Must",Highest,3,Sprint 1 – Acceso y perfil,TalentBridge
+22,2,Story,HU-09 Registrar mis idiomas con nivel A1 a C2,"Como candidato, quiero registrar mis idiomas con nivel A1 a C2, para aplicar a vacantes que lo pidan.
+
+Criterios de aceptación:
+- El nivel sigue el marco MCER o nativo
+- No se repite el idioma
+
+Requerimientos: RF-17
+Prioridad MoSCoW: Should",High,2,Sprint 1 – Acceso y perfil,TalentBridge
+23,4,Story,HU-10 Ver la lista de vacantes que he publicado filtrada por estado,"Como empresa, quiero ver la lista de vacantes que he publicado filtrada por estado, para administrar mis procesos.
+
+Criterios de aceptación:
+- Veo cargo, estado, fecha límite y número de postulados
+- Puedo filtrar por activa, inactiva, cerrada o pendiente
+
+Requerimientos: RF-44
+Prioridad MoSCoW: Must",Highest,3,Sprint 2 – Empresas y vacantes,TalentBridge
+24,4,Story,HU-11 Ver el detalle de una vacante propia con sus estadísticas,"Como empresa, quiero ver el detalle de una vacante propia con sus estadísticas, para saber cómo va el proceso.
+
+Criterios de aceptación:
+- Muestra postulados por estado y compatibilidad promedio
+
+Requerimientos: RF-44, RF-91
+Prioridad MoSCoW: Should",High,2,Sprint 2 – Empresas y vacantes,TalentBridge
+25,2,Story,HU-12 Subir mi hoja de vida en PDF o DOCX,"Como candidato, quiero subir mi hoja de vida en PDF o DOCX, para adjuntarla a mis postulaciones.
+
+Criterios de aceptación:
+- Solo acepta PDF o DOCX de máximo 5 MB
+- Al subir una nueva, la anterior queda en el historial
+- Solo yo y las empresas a las que me postulé podemos verla
+
+Requerimientos: RF-21, RF-22, RF-61
+Prioridad MoSCoW: Must",Highest,3,Sprint 1 – Acceso y perfil,TalentBridge
+26,2,Story,"HU-13 Indicar salario esperado, disponibilidad y modalidades","Como candidato, quiero indicar salario esperado, disponibilidad y modalidades, para recibir vacantes acordes.
+
+Criterios de aceptación:
+- El salario es numérico y no negativo
+- Puedo elegir varias modalidades
+
+Requerimientos: RF-19, RF-20
+Prioridad MoSCoW: Should",High,2,Sprint 1 – Acceso y perfil,TalentBridge
+27,2,Story,HU-14 Configurar la privacidad de mi perfil,"Como candidato, quiero configurar la privacidad de mi perfil, para controlar qué datos ven las empresas.
+
+Criterios de aceptación:
+- Puedo ocultarme de las búsquedas
+- Decido si muestro teléfono y correo
+
+Requerimientos: RF-23, RF-108
+Prioridad MoSCoW: Should",High,2,Sprint 1 – Acceso y perfil,TalentBridge
+28,2,Story,HU-15 Registrar mis áreas y cargos de interés,"Como candidato, quiero registrar mis áreas y cargos de interés, para recibir recomendaciones.
+
+Criterios de aceptación:
+- Elijo áreas del catálogo y escribo el cargo deseado
+
+Requerimientos: RF-18
+Prioridad MoSCoW: Could",Medium,1,Sprint 1 – Acceso y perfil,TalentBridge
+29,3,Story,"HU-16 Completar el perfil de mi empresa con logo, descripción y contacto","Como empresa, quiero completar el perfil de mi empresa con logo, descripción y contacto, para generar confianza en los candidatos.
+
+Criterios de aceptación:
+- El logo acepta JPG o PNG
+- El correo y el teléfono se validan con su formato
+
+Requerimientos: RF-24 a RF-28
+Prioridad MoSCoW: Must",Highest,3,Sprint 2 – Empresas y vacantes,TalentBridge
+30,3,Story,HU-17 Ver el perfil público de una empresa,"Como candidato, quiero ver el perfil público de una empresa, para decidir si me postulo.
+
+Criterios de aceptación:
+- Veo descripción, sector, vacantes activas y su reputación
+
+Requerimientos: RF-29, RF-30
+Prioridad MoSCoW: Should",High,2,Sprint 2 – Empresas y vacantes,TalentBridge
+31,3,Story,HU-18 Verificar una empresa,"Como administrador, quiero verificar una empresa, para que los candidatos sepan que es real.
+
+Criterios de aceptación:
+- La empresa muestra un sello de verificada
+- Queda registro en auditoría
+
+Requerimientos: RF-30, RF-97
+Prioridad MoSCoW: Should",High,2,"Sprint 6 – Reputación, IA y administración",TalentBridge
+32,4,Story,"HU-19 Crear una vacante con cargo, descripción, salario, modalidad y fecha límite","Como empresa, quiero crear una vacante con cargo, descripción, salario, modalidad y fecha límite, para atraer candidatos.
+
+Criterios de aceptación:
+- La descripción tiene mínimo 50 caracteres
+- El salario máximo no puede ser menor al mínimo
+- La ciudad es obligatoria salvo en remoto
+- La vacante queda pendiente de aprobación
+
+Requerimientos: RF-31 a RF-40
+Prioridad MoSCoW: Must",Highest,5,Sprint 2 – Empresas y vacantes,TalentBridge
+33,4,Story,HU-20 Agregar requisitos y habilidades exigidas a la vacante,"Como empresa, quiero agregar requisitos y habilidades exigidas a la vacante, para que el match calcule la compatibilidad.
+
+Criterios de aceptación:
+- No se repiten requisitos ni habilidades
+- Marco cada habilidad como obligatoria o deseable
+
+Requerimientos: RF-34, RF-86
+Prioridad MoSCoW: Must",Highest,3,Sprint 2 – Empresas y vacantes,TalentBridge
+34,4,Story,HU-21 Editar una vacante,"Como empresa, quiero editar una vacante, para corregir o actualizar la información.
+
+Criterios de aceptación:
+- Si ya tiene postulados, solo puedo cambiar descripción, salario y fecha límite
+
+Requerimientos: RF-41
+Prioridad MoSCoW: Must",Highest,3,Sprint 2 – Empresas y vacantes,TalentBridge
+35,4,Story,HU-22 Aprobar o rechazar vacantes nuevas con un motivo,"Como administrador, quiero aprobar o rechazar vacantes nuevas con un motivo, para evitar ofertas engañosas.
+
+Criterios de aceptación:
+- Al rechazar, el motivo es obligatorio y se notifica a la empresa
+- Al aprobar, la vacante queda activa con fecha de publicación
+
+Requerimientos: RF-97
+Prioridad MoSCoW: Must",Highest,3,Sprint 2 – Empresas y vacantes,TalentBridge
+36,4,Story,HU-23 Definir un cupo máximo de postulaciones,"Como empresa, quiero definir un cupo máximo de postulaciones, para no recibir más candidatos de los que puedo revisar.
+
+Criterios de aceptación:
+- Al llegar al cupo la vacante deja de recibir postulaciones
+
+Requerimientos: RF-38
+Prioridad MoSCoW: Could",Medium,2,Sprint 2 – Empresas y vacantes,TalentBridge
+37,4,Story,HU-24 Activar o desactivar una vacante,"Como empresa, quiero activar o desactivar una vacante, para pausar un proceso.
+
+Criterios de aceptación:
+- Una vacante inactiva no aparece en las búsquedas
+- Los postulados siguen viendo su estado
+
+Requerimientos: RF-42
+Prioridad MoSCoW: Must",Highest,2,Sprint 2 – Empresas y vacantes,TalentBridge
+38,4,Story,HU-25 Cerrar o eliminar una vacante,"Como empresa, quiero cerrar o eliminar una vacante, para terminar el proceso.
+
+Criterios de aceptación:
+- Si tiene postulaciones se elimina de forma lógica y conserva el historial
+- Se pide confirmación antes de eliminar
+
+Requerimientos: RF-43
+Prioridad MoSCoW: Must",Highest,2,Sprint 2 – Empresas y vacantes,TalentBridge
+39,4,Story,HU-26 Cerrar automáticamente las vacantes vencidas cada día,"Como sistema, quiero cerrar automáticamente las vacantes vencidas cada día, para que no se postulen a ofertas viejas.
+
+Criterios de aceptación:
+- Cada medianoche las vacantes activas con fecha límite pasada quedan inactivas
+
+Requerimientos: RF-40
+Prioridad MoSCoW: Should",High,2,Sprint 2 – Empresas y vacantes,TalentBridge
+40,4,Story,HU-27 Reactivar una vacante vencida con una nueva fecha,"Como empresa, quiero reactivar una vacante vencida con una nueva fecha, para reutilizarla.
+
+Criterios de aceptación:
+- La nueva fecha límite debe ser futura
+
+Requerimientos: RF-40, RF-42
+Prioridad MoSCoW: Could",Medium,1,Sprint 2 – Empresas y vacantes,TalentBridge
+41,5,Story,HU-28 Buscar vacantes por palabra clave,"Como candidato, quiero buscar vacantes por palabra clave, para encontrar las que me interesan.
+
+Criterios de aceptación:
+- La búsqueda usa texto completo en español sobre cargo y descripción
+- Responde en menos de 2 segundos
+
+Requerimientos: RF-45, RF-46
+Prioridad MoSCoW: Must",Highest,3,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+42,5,Story,"HU-29 Filtrar por ciudad, salario, modalidad, contrato y experiencia","Como candidato, quiero filtrar por ciudad, salario, modalidad, contrato y experiencia, para afinar los resultados.
+
+Criterios de aceptación:
+- Los filtros se combinan
+- Puedo limpiar todos los filtros
+
+Requerimientos: RF-47 a RF-51
+Prioridad MoSCoW: Must",Highest,3,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+43,5,Story,"HU-30 Ordenar las vacantes por fecha, salario o compatibilidad","Como candidato, quiero ordenar las vacantes por fecha, salario o compatibilidad, para ver primero las mejores para mí.
+
+Criterios de aceptación:
+- El orden por compatibilidad usa mi porcentaje de match
+
+Requerimientos: RF-52
+Prioridad MoSCoW: Should",High,2,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+44,5,Story,HU-31 Ver el detalle completo de una vacante,"Como candidato, quiero ver el detalle completo de una vacante, para decidir si me postulo.
+
+Criterios de aceptación:
+- Veo requisitos, habilidades, salario, empresa, reputación y mi compatibilidad
+
+Requerimientos: RF-53
+Prioridad MoSCoW: Must",Highest,2,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+45,6,Story,HU-32 Postularme a una vacante con mi hoja de vida actual,"Como candidato, quiero postularme a una vacante con mi hoja de vida actual, para participar en el proceso.
+
+Criterios de aceptación:
+- No puedo postularme dos veces a la misma vacante
+- La fecha la pone el servidor
+- Se calcula mi compatibilidad al postularme
+
+Requerimientos: RF-54 a RF-56
+Prioridad MoSCoW: Must",Highest,3,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+46,7,Story,HU-33 Recibir notificaciones en la aplicación y por correo,"Como usuario, quiero recibir notificaciones en la aplicación y por correo, para enterarme de los cambios sin buscar.
+
+Criterios de aceptación:
+- Llegan en tiempo real sin recargar la página
+- Puedo marcarlas como leídas
+- Respeta mis preferencias de canal
+
+Requerimientos: RF-67 a RF-72, RF-107
+Prioridad MoSCoW: Must",Highest,5,Sprint 4 – Comunicación y dashboards,TalentBridge
+47,6,Story,HU-34 Ver el estado de mis postulaciones en un tablero por etapas,"Como candidato, quiero ver el estado de mis postulaciones en un tablero por etapas, para saber en qué va cada proceso.
+
+Criterios de aceptación:
+- Las columnas son recibida, en revisión, preseleccionado, entrevista y resultado
+- Veo el historial con fechas de cada cambio
+
+Requerimientos: RF-57, RF-58, RF-62
+Prioridad MoSCoW: Must",Highest,3,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+48,6,Story,HU-35 Cancelar una postulación,"Como candidato, quiero cancelar una postulación, para retirarme de un proceso.
+
+Criterios de aceptación:
+- Solo si no está en un estado final
+- Se pide confirmación
+
+Requerimientos: RF-59
+Prioridad MoSCoW: Must",Highest,2,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+49,6,Story,HU-36 Ver los postulados de una vacante ordenados por compatibilidad,"Como empresa, quiero ver los postulados de una vacante ordenados por compatibilidad, para revisar primero a los mejores.
+
+Criterios de aceptación:
+- Veo nombre, compatibilidad, estado y fecha
+- Puedo filtrar por estado
+
+Requerimientos: RF-60, RF-89
+Prioridad MoSCoW: Must",Highest,3,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+50,6,Story,HU-37 Ver la hoja de vida de un postulado,"Como empresa, quiero ver la hoja de vida de un postulado, para evaluarlo.
+
+Criterios de aceptación:
+- Se abre con una URL temporal de 10 minutos
+- Solo si el candidato se postuló a mi vacante
+
+Requerimientos: RF-61
+Prioridad MoSCoW: Must",Highest,2,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+51,6,Story,HU-38 Cambiar el estado de una postulación,"Como empresa, quiero cambiar el estado de una postulación, para avanzar el proceso.
+
+Criterios de aceptación:
+- Solo se permiten las transiciones válidas
+- Cada cambio queda en el historial y notifica al candidato
+
+Requerimientos: RF-62, RF-63
+Prioridad MoSCoW: Must",Highest,3,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+52,6,Story,HU-39 Rechazar a un candidato con un motivo,"Como empresa, quiero rechazar a un candidato con un motivo, para darle retroalimentación.
+
+Criterios de aceptación:
+- El motivo se envía al candidato
+- La postulación queda en estado final
+
+Requerimientos: RF-62
+Prioridad MoSCoW: Should",High,2,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+53,6,Story,HU-40 Preseleccionar varios candidatos a la vez,"Como empresa, quiero preseleccionar varios candidatos a la vez, para agilizar la revisión.
+
+Criterios de aceptación:
+- Puedo marcar varios y cambiar su estado en un paso
+
+Requerimientos: RF-63
+Prioridad MoSCoW: Could",Medium,2,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+54,6,Story,HU-41 Cerrar las postulaciones de una vacante que llegó a su cupo,"Como sistema, quiero cerrar las postulaciones de una vacante que llegó a su cupo, para respetar el límite de la empresa.
+
+Criterios de aceptación:
+- Al llegar al cupo, el botón de postularse se deshabilita
+
+Requerimientos: RF-38
+Prioridad MoSCoW: Should",High,2,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+55,6,Story,HU-42 Bloquear 30 días las postulaciones de quien abandona un proceso avanzado,"Como sistema, quiero bloquear 30 días las postulaciones de quien abandona un proceso avanzado, para proteger el tiempo de las empresas.
+
+Criterios de aceptación:
+- Aplica si cancela desde preseleccionado o entrevista
+- Desde recibida o en revisión no hay penalización
+
+Requerimientos: RF-59
+Prioridad MoSCoW: Should",High,3,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+56,6,Story,HU-43 Cancelar las demás postulaciones activas de un candidato seleccionado,"Como sistema, quiero cancelar las demás postulaciones activas de un candidato seleccionado, para liberar a las otras empresas.
+
+Criterios de aceptación:
+- Se hace en una sola transacción
+- Las empresas afectadas reciben aviso
+
+Requerimientos: RF-62
+Prioridad MoSCoW: Should",High,3,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+57,6,Story,HU-44 Ver hasta cuándo estoy bloqueado para postularme,"Como candidato, quiero ver hasta cuándo estoy bloqueado para postularme, para saber cuándo puedo volver.
+
+Criterios de aceptación:
+- El aviso muestra la fecha exacta de desbloqueo
+
+Requerimientos: RF-59
+Prioridad MoSCoW: Could",Medium,1,Sprint 3 – Búsqueda y postulaciones,TalentBridge
+58,7,Story,HU-45 Guardar vacantes en favoritos,"Como candidato, quiero guardar vacantes en favoritos, para revisarlas después.
+
+Criterios de aceptación:
+- No se repiten
+- Recibo aviso 2 días antes de que cierren
+
+Requerimientos: RF-64 a RF-66
+Prioridad MoSCoW: Should",High,2,Sprint 4 – Comunicación y dashboards,TalentBridge
+59,7,Story,HU-46 Enviar mensajes dentro de una postulación,"Como candidato o empresa, quiero enviar mensajes dentro de una postulación, para resolver dudas sin salir de la plataforma.
+
+Criterios de aceptación:
+- Solo participan el candidato y la empresa de esa postulación
+- Veo si el mensaje fue leído
+
+Requerimientos: RF-73 a RF-77
+Prioridad MoSCoW: Should",High,5,Sprint 4 – Comunicación y dashboards,TalentBridge
+60,7,Story,"HU-47 Programar una entrevista con fecha, modalidad y enlace","Como empresa, quiero programar una entrevista con fecha, modalidad y enlace, para avanzar con el candidato.
+
+Criterios de aceptación:
+- La postulación pasa a estado entrevista
+- El candidato recibe aviso y la puede confirmar
+
+Requerimientos: RF-78 a RF-81
+Prioridad MoSCoW: Must",Highest,3,Sprint 4 – Comunicación y dashboards,TalentBridge
+61,7,Story,HU-48 Reprogramar o cancelar una entrevista,"Como empresa o candidato, quiero reprogramar o cancelar una entrevista, para ajustarla a la agenda.
+
+Criterios de aceptación:
+- El cambio queda en el historial
+- La otra parte recibe aviso
+
+Requerimientos: RF-82, RF-83
+Prioridad MoSCoW: Should",High,2,Sprint 4 – Comunicación y dashboards,TalentBridge
+62,7,Story,HU-49 Ver mis próximas entrevistas en un calendario,"Como usuario, quiero ver mis próximas entrevistas en un calendario, para no olvidarlas.
+
+Criterios de aceptación:
+- Muestra próximas y anteriores
+
+Requerimientos: RF-84
+Prioridad MoSCoW: Could",Medium,2,Sprint 4 – Comunicación y dashboards,TalentBridge
+63,8,Story,HU-50 Ver un dashboard con mis indicadores,"Como candidato o empresa, quiero ver un dashboard con mis indicadores, para medir cómo voy.
+
+Criterios de aceptación:
+- El candidato ve postulaciones por estado, entrevistas y su índice de empleabilidad
+- La empresa ve vacantes activas, postulados y contrataciones
+
+Requerimientos: RF-90 a RF-93
+Prioridad MoSCoW: Must",Highest,5,Sprint 4 – Comunicación y dashboards,TalentBridge
+64,8,Story,"HU-51 Consultar y filtrar usuarios, empresas y vacantes","Como administrador, quiero consultar y filtrar usuarios, empresas y vacantes, para supervisar la plataforma.
+
+Criterios de aceptación:
+- Puedo buscar por correo, NIT o cargo
+
+Requerimientos: RF-94 a RF-96
+Prioridad MoSCoW: Must",Highest,3,"Sprint 6 – Reputación, IA y administración",TalentBridge
+65,8,Story,HU-52 Suspender o reactivar una cuenta con motivo,"Como administrador, quiero suspender o reactivar una cuenta con motivo, para proteger a los usuarios.
+
+Criterios de aceptación:
+- Queda en auditoría
+- El usuario suspendido no puede iniciar sesión
+
+Requerimientos: RF-98
+Prioridad MoSCoW: Must",Highest,2,"Sprint 6 – Reputación, IA y administración",TalentBridge
+66,8,Story,"HU-53 Reportar una vacante, empresa o usuario sospechoso","Como usuario, quiero reportar una vacante, empresa o usuario sospechoso, para alertar al administrador.
+
+Criterios de aceptación:
+- El motivo tiene mínimo 10 caracteres
+
+Requerimientos: RF-99, RF-101
+Prioridad MoSCoW: Should",High,2,"Sprint 6 – Reputación, IA y administración",TalentBridge
+67,8,Story,HU-54 Revisar y resolver reportes,"Como administrador, quiero revisar y resolver reportes, para tomar medidas.
+
+Criterios de aceptación:
+- Al resolver o descartar, la resolución es obligatoria
+
+Requerimientos: RF-102 a RF-105
+Prioridad MoSCoW: Should",High,3,"Sprint 6 – Reputación, IA y administración",TalentBridge
+68,8,Story,HU-55 Ver estadísticas generales de la plataforma,"Como administrador, quiero ver estadísticas generales de la plataforma, para tomar decisiones.
+
+Criterios de aceptación:
+- Usuarios, vacantes activas, postulaciones y reportes abiertos
+
+Requerimientos: RF-100
+Prioridad MoSCoW: Should",High,2,"Sprint 6 – Reputación, IA y administración",TalentBridge
+69,8,Story,HU-56 Cambiar mi contraseña y preferencias de notificación,"Como usuario, quiero cambiar mi contraseña y preferencias de notificación, para controlar mi cuenta.
+
+Criterios de aceptación:
+- Pide la contraseña actual
+
+Requerimientos: RF-106, RF-107
+Prioridad MoSCoW: Should",High,2,Sprint 4 – Comunicación y dashboards,TalentBridge
+70,8,Story,HU-57 Solicitar la eliminación de mi cuenta,"Como usuario, quiero solicitar la eliminación de mi cuenta, para ejercer mi derecho sobre mis datos.
+
+Criterios de aceptación:
+- Los datos personales se anonimizan
+- Se conservan postulaciones y reportes para trazabilidad
+
+Requerimientos: RF-109
+Prioridad MoSCoW: Must",Highest,3,"Sprint 6 – Reputación, IA y administración",TalentBridge
+71,9,Story,HU-58 Ver mi porcentaje de compatibilidad con cada vacante,"Como candidato, quiero ver mi porcentaje de compatibilidad con cada vacante, para postularme donde tengo más opciones.
+
+Criterios de aceptación:
+- Se calcula con 70 % habilidades, 20 % experiencia y 10 % modalidad
+- Veo qué habilidades me faltan
+
+Requerimientos: RF-85, RF-88
+Prioridad MoSCoW: Must",Highest,5,"Sprint 5 – Match, brechas y empleabilidad",TalentBridge Diferencial
+72,9,Story,HU-59 Recibir vacantes recomendadas según mi perfil,"Como candidato, quiero recibir vacantes recomendadas según mi perfil, para no tener que buscar todo.
+
+Criterios de aceptación:
+- Muestra las 5 vacantes activas con mayor compatibilidad a las que no me he postulado
+
+Requerimientos: RF-87
+Prioridad MoSCoW: Must",Highest,3,"Sprint 5 – Match, brechas y empleabilidad",TalentBridge Diferencial
+73,9,Story,HU-60 Ver candidatos recomendados para mi vacante aunque no se hayan postulado,"Como empresa, quiero ver candidatos recomendados para mi vacante aunque no se hayan postulado, para invitarlos.
+
+Criterios de aceptación:
+- Solo aparecen candidatos visibles en búsquedas
+- Ordenados por compatibilidad
+
+Requerimientos: RF-89
+Prioridad MoSCoW: Should",High,3,"Sprint 5 – Match, brechas y empleabilidad",TalentBridge Diferencial
+74,10,Story,HU-61 Ver qué cursos gratuitos del SENA cierran las habilidades que me faltan para una vacante,"Como candidato, quiero ver qué cursos gratuitos del SENA cierran las habilidades que me faltan para una vacante, para saber cómo llegar a ese empleo.
+
+Criterios de aceptación:
+- Por cada habilidad faltante aparece el curso más corto y gratuito
+- Puedo agregar los cursos a mi ruta con un clic
+
+Requerimientos: Diferencial
+Prioridad MoSCoW: Must",Highest,5,"Sprint 5 – Match, brechas y empleabilidad",TalentBridge Diferencial
+75,10,Story,HU-62 Registrar el avance de mis cursos,"Como candidato, quiero registrar el avance de mis cursos, para llevar el control de mi ruta.
+
+Criterios de aceptación:
+- Estados: sugerido, inscrito, en curso, completado o abandonado
+- El progreso va de 0 a 100 %
+
+Requerimientos: Diferencial
+Prioridad MoSCoW: Must",Highest,3,"Sprint 5 – Match, brechas y empleabilidad",TalentBridge Diferencial
+76,10,Story,HU-63 Que al completar un curso se agreguen sus habilidades a mi perfil,"Como candidato, quiero que al completar un curso se agreguen sus habilidades a mi perfil, para subir mi compatibilidad sin hacerlo a mano.
+
+Criterios de aceptación:
+- Al marcarlo completado se suma la habilidad con el nivel del curso
+- Mis postulaciones activas recalculan su compatibilidad
+- Recibo una notificación con el cambio
+
+Requerimientos: Diferencial
+Prioridad MoSCoW: Must",Highest,3,"Sprint 5 – Match, brechas y empleabilidad",TalentBridge Diferencial
+77,10,Story,HU-64 Subir el certificado de un curso,"Como candidato, quiero subir el certificado de un curso, para que la empresa lo vea.
+
+Criterios de aceptación:
+- Acepta PDF o imagen
+- Las empresas ven un sello de habilidad certificada
+
+Requerimientos: Diferencial
+Prioridad MoSCoW: Could",Medium,2,"Sprint 5 – Match, brechas y empleabilidad",TalentBridge Diferencial
+78,11,Story,HU-65 Ver mi índice de empleabilidad de 0 a 100,"Como candidato, quiero ver mi índice de empleabilidad de 0 a 100, para saber qué tan listo estoy para conseguir empleo.
+
+Criterios de aceptación:
+- Se calcula con perfil, mercado, formación, experiencia, inglés y actividad
+- Veo cuánto aporta cada factor
+
+Requerimientos: Diferencial
+Prioridad MoSCoW: Must",Highest,5,"Sprint 5 – Match, brechas y empleabilidad",TalentBridge Diferencial
+79,11,Story,HU-66 Ver cuántos días estimo para conseguir empleo,"Como candidato, quiero ver cuántos días estimo para conseguir empleo, para planear mi búsqueda.
+
+Criterios de aceptación:
+- Se basa en los datos de inserción laboral de la investigación del equipo
+- Muestra la fuente del dato
+
+Requerimientos: Diferencial
+Prioridad MoSCoW: Should",High,3,"Sprint 5 – Match, brechas y empleabilidad",TalentBridge Diferencial
+80,11,Story,HU-67 Recibir acciones concretas para subir mi índice,"Como candidato, quiero recibir acciones concretas para subir mi índice, para mejorar mis opciones.
+
+Criterios de aceptación:
+- Cada recomendación dice qué factor mejora
+- El índice se recalcula cada semana y al completar un curso
+
+Requerimientos: Diferencial
+Prioridad MoSCoW: Must",Highest,3,"Sprint 5 – Match, brechas y empleabilidad",TalentBridge Diferencial
+81,12,Story,HU-68 Calificar a una empresa al terminar un proceso,"Como candidato, quiero calificar a una empresa al terminar un proceso, para ayudar a otros candidatos.
+
+Criterios de aceptación:
+- Solo si el proceso terminó o lleva más de 15 días sin respuesta
+- Califico comunicación, trato y cumplimiento de 1 a 5
+- Puede ser anónima
+
+Requerimientos: Diferencial
+Prioridad MoSCoW: Must",Highest,3,"Sprint 6 – Reputación, IA y administración",TalentBridge Diferencial
+82,12,Story,HU-69 Ver la reputación de una empresa antes de postularme,"Como candidato, quiero ver la reputación de una empresa antes de postularme, para evitar empresas que no responden.
+
+Criterios de aceptación:
+- Muestra tasa de respuesta, días promedio de respuesta y calificación
+- Muestra un sello: Responde rápido o Suele no responder
+
+Requerimientos: Diferencial
+Prioridad MoSCoW: Must",Highest,3,"Sprint 6 – Reputación, IA y administración",TalentBridge Diferencial
+83,12,Story,HU-70 Ver mi reputación y lo que opinan los candidatos,"Como empresa, quiero ver mi reputación y lo que opinan los candidatos, para mejorar mis procesos.
+
+Criterios de aceptación:
+- Veo promedios y comentarios sin el nombre de los candidatos anónimos
+
+Requerimientos: Diferencial
+Prioridad MoSCoW: Should",High,2,"Sprint 6 – Reputación, IA y administración",TalentBridge Diferencial
+84,13,Story,HU-71 Enviar una pre-entrevista automática a los postulados,"Como empresa, quiero enviar una pre-entrevista automática a los postulados, para filtrar antes de llamar.
+
+Criterios de aceptación:
+- Las preguntas salen del banco según las habilidades y el área de la vacante
+- El candidato tiene 5 días para responder
+
+Requerimientos: Diferencial
+Prioridad MoSCoW: Should",High,5,"Sprint 6 – Reputación, IA y administración",TalentBridge Diferencial
+85,13,Story,HU-72 Responder la pre-entrevista desde la plataforma,"Como candidato, quiero responder la pre-entrevista desde la plataforma, para mostrar lo que sé.
+
+Criterios de aceptación:
+- Respondo una pregunta a la vez
+- Puedo guardar y seguir después mientras no venza
+
+Requerimientos: Diferencial
+Prioridad MoSCoW: Should",High,3,"Sprint 6 – Reputación, IA y administración",TalentBridge Diferencial
+86,13,Story,HU-73 Recibir un resumen de la pre-entrevista generado por IA,"Como empresa, quiero recibir un resumen de la pre-entrevista generado por IA, para decidir a quién entrevistar.
+
+Criterios de aceptación:
+- Muestra puntaje 0-100, fortalezas y alertas
+- La decisión final siempre la toma la empresa
+
+Requerimientos: Diferencial
+Prioridad MoSCoW: Should",High,5,"Sprint 6 – Reputación, IA y administración",TalentBridge Diferencial
+87,13,Story,HU-74 Recibir retroalimentación de mis respuestas,"Como candidato, quiero recibir retroalimentación de mis respuestas, para prepararme mejor para entrevistas reales.
+
+Criterios de aceptación:
+- Cada respuesta tiene puntaje y un comentario de mejora
+
+Requerimientos: Diferencial
+Prioridad MoSCoW: Could",Medium,2,"Sprint 6 – Reputación, IA y administración",TalentBridge Diferencial
