@@ -57,6 +57,7 @@ insert into postulaciones (candidato_id, vacante_id, hoja_vida_id)
 select '11111111-0000-0000-0000-000000000003', '33333333-0000-0000-0000-000000000003', hv.id
 from hojas_vida hv
 where hv.candidato_id = '11111111-0000-0000-0000-000000000003' and hv.es_actual
+on conflict (candidato_id, vacante_id) do nothing
 returning id, estado, compatibilidad;
 
 with cambio as (
