@@ -71,7 +71,7 @@ Criterios de aceptación:
 
 Requerimientos: RF-15
 Prioridad MoSCoW: Must",Highest,3,Sprint 1 – Acceso y perfil,TalentBridge
-21,2,Story,HU-08 Agregar habilidades del catálogo con su nivel de 1 a 5,"Como candidato, quiero agregar habilidades del catálogo con su nivel de 1 a 5, para que el match me encuentre vacantes.
+21,2,Story,HU-08 Agregar habilidades del catálogo con su nivel de 1 a 5,"Como candidato, quiero agregar habilidades del catálogo con su nivel de 1 a 5, para que las empresas vean lo que sé hacer.
 
 Criterios de aceptación:
 - Solo elijo habilidades del catálogo, sin repetir
