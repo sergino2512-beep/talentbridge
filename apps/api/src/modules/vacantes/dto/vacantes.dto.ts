@@ -14,8 +14,8 @@ export class BuscarVacantesDto {
   @ApiPropertyOptional() @IsOptional() @Type(() => Number) @IsInt() contrato?: number;
   @ApiPropertyOptional() @IsOptional() @Type(() => Number) @IsNumber() salario_min?: number;
   @ApiPropertyOptional() @IsOptional() @Type(() => Number) @IsInt() @Min(0) experiencia?: number;
-  @ApiPropertyOptional({ enum: ['recientes', 'salario', 'cierre', 'compatibilidad'] })
-  @IsOptional() @IsIn(['recientes', 'salario', 'cierre', 'compatibilidad']) orden?: string;
+  @ApiPropertyOptional({ enum: ['recientes', 'salario', 'cierre'] })
+  @IsOptional() @IsIn(['recientes', 'salario', 'cierre']) orden?: string;
   @ApiPropertyOptional() @IsOptional() @Type(() => Number) @IsInt() @Min(1) pagina?: number;
 }
 

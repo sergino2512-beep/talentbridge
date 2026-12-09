@@ -21,7 +21,7 @@
           <div>
             <div class="migas">Vacantes y postulaciones</div>
             <h1>Mis postulaciones</h1>
-            <p>Sigue cada proceso por etapas. Ninguna postulación se queda sin respuesta: si la empresa no responde, la puedes calificar.</p>
+            <p>Sigue cada proceso por etapas, desde que la empresa recibe tu hoja de vida hasta el resultado.</p>
           </div>
           <a class="btn btn-primario" href="vacantes.html">Buscar más vacantes</a>
         </div>
@@ -49,7 +49,6 @@
     const columnaDe = p => ["seleccionado", "rechazado", "cancelada"].includes(p.estado) ? "resultado" : p.estado;
     const claseFinal = p => ({ seleccionado: "final-ok", rechazado: "final-no", cancelada: "cancelada" })[p.estado] || "";
     const sinRespuesta = p => p.estado === "recibida" && p.dias > 15;
-    const puedeCalificar = p => !p.calificada && (["seleccionado", "rechazado"].includes(p.estado) || sinRespuesta(p));
 
     const pintar = () => {
       UI.$("#tablero").innerHTML = columnas.map(([clave, titulo]) => {
@@ -59,11 +58,9 @@
           ${items.map(p => {
             const v = TB.vacante(p.vacante);
             const e = TB.empresa(v.empresa);
-            const c = TB.compatibilidad(v).total;
             return `<article class="tarjeta-k ${claseFinal(p)}" data-id="${p.id}" tabindex="0">
               <b>${UI.esc(v.cargo)}</b><small>${UI.esc(e.nombre)}</small>
-              <div class="pie-k"><span class="${TB.nivel(c)}"><b>${Math.round(c)}%</b> compatible</span><span>${TB.hace(p.dias)}</span></div>
-              ${p.preentrevista && !p.preentrevistaHecha ? '<span class="chip chip-ambar" style="margin-top:8px">Pre-entrevista pendiente</span>' : ""}
+              <div class="pie-k"><span>${TB.modalidades[v.modalidad]}</span><span>${TB.hace(p.dias)}</span></div>
               ${sinRespuesta(p) ? '<span class="chip chip-rojo" style="margin-top:8px">Sin respuesta +15 días</span>' : ""}
               ${["seleccionado", "rechazado", "cancelada"].includes(p.estado) ? `<span class="chip ${p.estado === "seleccionado" ? "chip-verde" : p.estado === "rechazado" ? "chip-rojo" : ""}" style="margin-top:8px">${TB.etiquetas[p.estado]}</span>` : ""}
             </article>`;
@@ -78,7 +75,6 @@
       actual = id;
       const v = TB.vacante(p.vacante);
       const e = TB.empresa(v.empresa);
-      const m = TB.compatibilidad(v);
       const final = ["seleccionado", "rechazado", "cancelada"].includes(p.estado);
 
       UI.$("#panel").innerHTML = `
@@ -88,28 +84,24 @@
           <button class="btn-icono cerrar" id="cerrar-panel" aria-label="Cerrar detalle">✕</button>
         </div>
         <div class="panel-cuerpo">
-          <section class="match-detalle">${UI.anillo(m.total)}<div><b>Compatibilidad actual</b><br><small>${m.faltan.length ? `Te faltan: ${m.faltan.map(h => TB.habilidades[h]).join(", ")}` : "Cumples todas las habilidades obligatorias"}</small></div></section>
-          ${p.preentrevista && !p.preentrevistaHecha ? `<section class="brecha"><h3>Pre-entrevista pendiente <span class="chip chip-ambar">IA</span></h3><p style="font-size:14px">La empresa quiere conocerte antes de llamarte. Son ${p.preentrevista.length} preguntas cortas y tienes 5 días.</p><button class="btn btn-primario btn-sm" style="margin-top:10px" id="responder">Responder ahora</button></section>` : ""}
-          ${p.preentrevistaHecha ? `<section><h3>Tu pre-entrevista</h3><div class="dato"><small>Puntaje de la IA</small><b>${p.preentrevistaHecha.puntaje}/100</b></div><ul class="recomendaciones">${p.preentrevistaHecha.retro.map(r => `<li>${UI.esc(r)}</li>`).join("")}</ul></section>` : ""}
           ${p.estado === "entrevista" ? `<section><h3>Entrevista</h3><div class="datos-grid"><div class="dato"><small>Modalidad</small><b>Virtual · 45 min</b></div><div class="dato"><small>Estado</small><b>Confirmada</b></div></div></section>` : ""}
           <section>
             <h3>Historial del proceso</h3>
             <ol class="linea-tiempo">${p.historial.slice().reverse().map(([est, d, obs]) => `<li><b>${TB.etiquetas[est]}</b><small>${TB.hace(d)}${obs ? " · " + UI.esc(obs) : ""}</small></li>`).join("")}</ol>
           </section>
           <section>
-            <h3>Reputación de ${UI.esc(e.nombre)} ${UI.chipSello(e.reputacion.sello)}</h3>
-            <div class="reputacion">
-              <div class="dato"><small>Responde</small><b>${e.reputacion.tasa} %</b></div>
-              <div class="dato"><small>Respuesta</small><b>${e.reputacion.dias} días</b></div>
-              <div class="dato"><small>Calificación</small><b class="estrellas">${UI.estrellas(e.reputacion.promedio)}</b></div>
+            <h3>Datos de la vacante</h3>
+            <div class="datos-grid">
+              <div class="dato"><small>Salario</small><b>${TB.salario(v)}</b></div>
+              <div class="dato"><small>Ubicación</small><b>${v.ciudad || "Remoto"} · ${TB.modalidades[v.modalidad]}</b></div>
+              <div class="dato"><small>Contrato</small><b>${v.contrato}</b></div>
+              <div class="dato"><small>Postulado</small><b>${TB.hace(p.dias)}</b></div>
             </div>
           </section>
         </div>`;
 
       const botones = [];
-      if (puedeCalificar(p)) botones.push(`<button class="btn btn-primario" id="calificar">Calificar a la empresa</button>`);
       if (!final) botones.push(`<button class="btn btn-peligro" id="cancelar">Cancelar postulación</button>`);
-      if (p.calificada) botones.push(`<span class="chip chip-verde" style="height:42px;padding:0 16px">✓ Ya calificaste este proceso</span>`);
       UI.$("#panel-pie").innerHTML = botones.join("") || `<a class="btn btn-secundario" href="vacantes.html?id=${v.id}">Ver vacante</a>`;
 
       UI.$("#panel").classList.add("abierto");
@@ -133,80 +125,7 @@
         }, "Sí, cancelar");
       });
 
-      const bq = UI.$("#calificar");
-      if (bq) bq.addEventListener("click", () => calificar(p, e));
-
-      const br = UI.$("#responder");
-      if (br) br.addEventListener("click", () => preentrevista(p, v));
       pintar();
-    };
-
-    const calificar = (p, e) => {
-      const valores = { comunicacion: 0, trato: 0, cumplimiento: 0 };
-      const fila = (k, t) => `<div class="campo"><label id="l-${k}">${t}</label><div class="calificar" role="radiogroup" aria-labelledby="l-${k}">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="false" aria-label="${n} de 5" data-k="${k}" data-n="${n}">★</button>`).join("")}</div></div>`;
-      UI.modal(`
-        <h2>¿Cómo te trató ${UI.esc(e.nombre)}?</h2>
-        <p class="sub">Tu calificación ayuda a otros candidatos a elegir empresas que sí responden.</p>
-        ${fila("comunicacion", "Comunicación durante el proceso")}${fila("trato", "Trato recibido")}${fila("cumplimiento", "Cumplió tiempos y lo que ofreció")}
-        <label class="opcion" style="margin-bottom:14px"><input type="checkbox" id="retro"> Me explicaron el resultado</label>
-        <div class="campo"><label for="comentario">Comentario (opcional)</label><textarea class="control" id="comentario" maxlength="1000"></textarea></div>
-        <label class="opcion"><input type="checkbox" id="anonima" checked> Publicar de forma anónima</label>
-        <div class="alerta alerta-error" id="err-cal"></div>
-        <div class="acciones"><button class="btn btn-secundario" data-cerrar>Cancelar</button><button class="btn btn-primario" id="enviar-cal">Enviar calificación</button></div>`, f => {
-        UI.$$(".calificar button", f).forEach(b => b.addEventListener("click", () => {
-          valores[b.dataset.k] = +b.dataset.n;
-          UI.$$(`[data-k="${b.dataset.k}"]`, f).forEach(x => {
-            x.classList.toggle("on", +x.dataset.n <= valores[b.dataset.k]);
-            x.setAttribute("aria-checked", +x.dataset.n === valores[b.dataset.k]);
-          });
-        }));
-        UI.$("#enviar-cal", f).addEventListener("click", () => {
-          if (Object.values(valores).some(x => !x)) {
-            const a = UI.$("#err-cal", f);
-            a.textContent = "Califica los tres aspectos de 1 a 5.";
-            a.classList.add("visible");
-            return;
-          }
-          p.calificada = true;
-          TB.persistir();
-          UI.cerrarModal();
-          UI.toast("¡Gracias! Tu calificación ya cuenta en la reputación de la empresa.");
-          abrir(p.id);
-        });
-      });
-    };
-
-    const preentrevista = (p, v) => {
-      UI.modal(`
-        <h2>Pre-entrevista · ${UI.esc(v.cargo)}</h2>
-        <p class="sub">Responde con tus palabras. La IA prepara un resumen para la empresa; la decisión siempre la toma una persona.</p>
-        ${p.preentrevista.map((q, i) => `<div class="pregunta-ia"><b>${i + 1}. ${UI.esc(q)}</b><label class="sr-only" for="r${i}">Respuesta ${i + 1}</label><textarea class="control" id="r${i}" maxlength="4000" placeholder="Escribe tu respuesta (mínimo 40 caracteres)"></textarea></div>`).join("")}
-        <div class="alerta alerta-error" id="err-pre"></div>
-        <div class="acciones"><button class="btn btn-secundario" data-cerrar>Guardar y seguir después</button><button class="btn btn-primario" id="enviar-pre">Enviar respuestas</button></div>`, f => {
-        UI.$("#enviar-pre", f).addEventListener("click", () => {
-          const resp = p.preentrevista.map((_, i) => UI.$("#r" + i, f).value.trim());
-          if (resp.some(r => r.length < 40)) {
-            const a = UI.$("#err-pre", f);
-            a.textContent = "Cada respuesta debe tener al menos 40 caracteres.";
-            a.classList.add("visible");
-            return;
-          }
-          const largo = resp.reduce((s, r) => s + Math.min(r.length, 400), 0) / (resp.length * 400);
-          const puntaje = Math.round(55 + largo * 40);
-          p.preentrevistaHecha = {
-            puntaje,
-            retro: [
-              "Explicaste bien la diferencia técnica; agrega un ejemplo con tus propias tablas.",
-              "Usa el método STAR (situación, tarea, acción, resultado) en las preguntas de experiencia.",
-              "Buena priorización: menciona cómo comunicarías un retraso a tu equipo."
-            ]
-          };
-          TB.persistir();
-          UI.cerrarModal();
-          UI.toast(`Pre-entrevista enviada. Puntaje preliminar: ${puntaje}/100`);
-          abrir(p.id);
-        });
-      });
     };
 
     const cerrar = () => {

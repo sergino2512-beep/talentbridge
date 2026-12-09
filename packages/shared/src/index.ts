@@ -39,34 +39,4 @@ export interface VacanteResumen {
   contrato: string;
   experienciaMinima: number;
   fechaLimite: string;
-  compatibilidad?: number;
-}
-
-export interface Brecha {
-  habilidadId: number;
-  habilidad: string;
-  cursoId: number | null;
-  curso: string | null;
-  proveedor: string | null;
-  url: string | null;
-  duracionHoras: number | null;
-}
-
-export interface IndiceEmpleabilidad {
-  puntaje: number;
-  diasEstimados: number;
-  factores: Record<string, number>;
-  recomendaciones: { factor: string; accion: string }[];
-  calculadoEn: string;
-}
-
-export interface Reputacion {
-  empresaId: string;
-  razonSocial: string;
-  postulacionesRecibidas: number;
-  tasaRespuesta: number | null;
-  diasPromedioRespuesta: number | null;
-  calificaciones: number;
-  calificacionPromedio: number | null;
-  sello: string;
 }

@@ -58,7 +58,7 @@ select '11111111-0000-0000-0000-000000000003', '33333333-0000-0000-0000-00000000
 from hojas_vida hv
 where hv.candidato_id = '11111111-0000-0000-0000-000000000003' and hv.es_actual
 on conflict (candidato_id, vacante_id) do nothing
-returning id, estado, compatibilidad;
+returning id, estado;
 
 with cambio as (
   update postulaciones set estado = 'en_revision'
@@ -74,10 +74,3 @@ update postulaciones set estado = 'cancelada'
 where candidato_id = '11111111-0000-0000-0000-000000000003'
   and vacante_id = '33333333-0000-0000-0000-000000000003'
   and estado in ('recibida', 'en_revision');
-
-update candidato_cursos set estado = 'completado', progreso = 100, fecha_fin = current_date
-where candidato_id = '11111111-0000-0000-0000-000000000001' and curso_id = 2;
-
-select v.cargo, p.compatibilidad as compatibilidad_recalculada
-from postulaciones p join vacantes v on v.id = p.vacante_id
-where p.id = '44444444-0000-0000-0000-000000000001';

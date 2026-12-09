@@ -29,31 +29,21 @@
 
         <div class="grid-dash">
           <div class="columna">
-            <section class="tarjeta" aria-labelledby="t-indice">
-              <h2 id="t-indice">Índice de empleabilidad <span class="chip chip-azul">Diferencial</span></h2>
-              <div class="indice">
-                <div class="medidor" id="medidor"><div><div><strong id="puntaje">0</strong><span>de 100</span></div></div></div>
-                <div class="factores" id="factores"></div>
-              </div>
-              <div class="estimado" id="estimado"></div>
-              <ul class="recomendaciones" id="recomendaciones"></ul>
-            </section>
-
             <section class="tarjeta" aria-labelledby="t-etapas">
               <h2 id="t-etapas">Mis postulaciones <a href="postulaciones.html">Ver tablero</a></h2>
               <div class="etapas" id="etapas"></div>
             </section>
 
             <section class="tarjeta" aria-labelledby="t-recomendadas">
-              <h2 id="t-recomendadas">Vacantes recomendadas para ti <a href="vacantes.html?orden=compatibilidad">Ver todas</a></h2>
+              <h2 id="t-recomendadas">Vacantes recientes <a href="vacantes.html">Ver todas</a></h2>
               <ul class="lista" id="recomendadas"></ul>
             </section>
           </div>
 
           <div class="columna">
-            <section class="tarjeta" aria-labelledby="t-ruta">
-              <h2 id="t-ruta">Mi ruta de cursos <a href="ruta.html">Ver ruta</a></h2>
-              <div id="ruta"></div>
+            <section class="tarjeta" aria-labelledby="t-favoritas">
+              <h2 id="t-favoritas">Vacantes guardadas <a href="vacantes.html">Buscar</a></h2>
+              <ul class="lista" id="favoritas"></ul>
             </section>
 
             <section class="tarjeta" aria-labelledby="t-entrevistas">
@@ -79,28 +69,15 @@
     UI.$("#saludo").textContent = `${hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches"}, ${u.nombre.split(" ")[0]}`;
 
     const activas = estado.postulaciones.filter(p => !["seleccionado", "rechazado", "cancelada"].includes(p.estado));
-    const promedio = activas.length ? activas.reduce((s, p) => s + TB.compatibilidad(TB.vacante(p.vacante)).total, 0) / activas.length : 0;
-    const completados = estado.ruta.filter(r => r.estado === "completado").length;
     const kpis = [
       ["Postulaciones activas", activas.length, `${estado.postulaciones.length} en total`, ""],
-      ["Compatibilidad promedio", Math.round(promedio) + "%", "en tus procesos activos", ""],
       ["Entrevistas", estado.postulaciones.filter(p => p.estado === "entrevista").length, "1 esta semana", "sube"],
-      ["Cursos completados", completados, `${estado.ruta.length - completados} en tu ruta`, ""]
+      ["Vacantes guardadas", estado.favoritos.length, "en tus favoritos", ""],
+      ["Vacantes disponibles", TB.vacantes.length, "para buscar", ""]
     ];
     UI.$("#kpis").innerHTML = kpis.map(([e, v, d, c]) => `
       <article class="kpi"><div class="etiqueta">${e}</div><div class="valor">${v}</div><div class="detalle ${c}">${d}</div></article>`).join("");
 
-    const emp = u.empleabilidad;
-    const medidor = UI.$("#medidor");
-    medidor.style.setProperty("--valor", emp.puntaje);
-    medidor.style.setProperty("--color-medidor", TB.colorNivel(emp.puntaje));
-    medidor.setAttribute("role", "img");
-    medidor.setAttribute("aria-label", `Índice de empleabilidad ${emp.puntaje} de 100`);
-    UI.$("#puntaje").textContent = Math.round(emp.puntaje);
-    UI.$("#factores").innerHTML = emp.factores.map(([n, v, m]) => `
-      <div class="factor"><span>${n}</span><div class="barra ${v / m >= .7 ? "verde" : ""}"><i style="width:${v / m * 100}%"></i></div><span>${v}/${m}</span></div>`).join("");
-    UI.$("#estimado").innerHTML = `Con tu perfil actual estimamos que consigues empleo en <b>${emp.dias} días</b>. Siguiendo tus recomendaciones podrías bajarlo a <b>${Math.round(emp.dias * .7)} días</b>.`;
-    UI.$("#recomendaciones").innerHTML = emp.recomendaciones.map(r => `<li>${UI.esc(r)}</li>`).join("");
 
     const etapas = ["recibida", "en_revision", "preseleccionado", "entrevista"];
     const finales = estado.postulaciones.filter(p => ["seleccionado", "rechazado"].includes(p.estado)).length;
@@ -112,25 +89,24 @@
     const postuladas = estado.postulaciones.filter(p => p.estado !== "cancelada").map(p => p.vacante);
     UI.$("#recomendadas").innerHTML = TB.vacantes
       .filter(v => !postuladas.includes(v.id))
-      .map(v => ({ v, c: TB.compatibilidad(v).total }))
-      .sort((a, b) => b.c - a.c)
+      .sort((a, b) => a.publicada - b.publicada)
       .slice(0, 4)
-      .map(({ v, c }) => {
+      .map(v => {
         const e = TB.empresa(v.empresa);
         return `<li><a class="fila" href="vacantes.html?id=${v.id}" style="color:inherit;text-decoration:none">
           ${UI.logo(e)}
           <span class="info"><b>${UI.esc(v.cargo)}</b><small>${UI.esc(e.nombre)} · ${v.ciudad || "Remoto"} · ${TB.salario(v)}</small></span>
-          <span class="match"><b class="${TB.nivel(c)}">${Math.round(c)}%</b><small>compatible</small></span>
+          <span class="match"><small>${TB.hace(v.publicada)}</small></span>
         </a></li>`;
-      }).join("") || `<li class="vacio">Ya te postulaste a todas las vacantes compatibles.</li>`;
+      }).join("") || `<li class="vacio">Ya te postulaste a todas las vacantes disponibles.</li>`;
 
-    const etiquetasCurso = { sugerido: ["Sugerido", ""], inscrito: ["Inscrito", "chip-azul"], en_curso: ["En curso", "chip-ambar"], completado: ["Completado", "chip-verde"], abandonado: ["Abandonado", "chip-rojo"] };
-    UI.$("#ruta").innerHTML = estado.ruta.map(r => {
-      const c = TB.curso(r.curso);
-      const [t, cls] = etiquetasCurso[r.estado];
-      return `<div class="curso"><div class="curso-top"><span><b>${UI.esc(c.nombre)}</b><small>SENA · ${c.horas} h · para ${UI.esc(TB.vacante(r.vacante).cargo)}</small></span><span class="chip ${cls}">${t}</span></div>
-        <div class="barra ${r.progreso === 100 ? "verde" : ""}" role="progressbar" aria-valuenow="${r.progreso}" aria-valuemin="0" aria-valuemax="100"><i style="width:${r.progreso}%"></i></div></div>`;
-    }).join("");
+    UI.$("#favoritas").innerHTML = estado.favoritos.map(TB.vacante).filter(Boolean).map(v => {
+      const e = TB.empresa(v.empresa);
+      return `<li><a class="fila" href="vacantes.html?id=${v.id}" style="color:inherit;text-decoration:none">
+        ${UI.logo(e)}
+        <span class="info"><b>${UI.esc(v.cargo)}</b><small>${UI.esc(e.nombre)} · cierra en ${v.cierra} días</small></span>
+      </a></li>`;
+    }).join("") || `<li class="vacio">Aún no guardas vacantes. Usa la ★ en la búsqueda.</li>`;
 
     const fecha = new Date();
     fecha.setDate(fecha.getDate() + 3);

@@ -34,13 +34,13 @@ jobs:
       - run: pnpm --filter @talentbridge/api build
       - name: Base de datos
         run: |
-          for f in 00_auth_local 01_esquema 02_diferenciales 04_datos 05_crud 06_consultas 07_comentarios; do
+          for f in 00_auth_local 01_esquema 04_datos 05_crud 06_consultas 07_comentarios; do
             psql -h localhost -U postgres -d talentbridge -v ON_ERROR_STOP=1 -q -f database/$f.sql > /dev/null
           done
       - name: Prueba de humo de la API
         run: |
           psql -h localhost -U postgres -c "drop database talentbridge" -c "create database talentbridge"
-          for f in 00_auth_local 01_esquema 02_diferenciales 04_datos; do
+          for f in 00_auth_local 01_esquema 04_datos; do
             psql -h localhost -U postgres -d talentbridge -v ON_ERROR_STOP=1 -q -f database/$f.sql > /dev/null
           done
           node apps/api/dist/main.js &

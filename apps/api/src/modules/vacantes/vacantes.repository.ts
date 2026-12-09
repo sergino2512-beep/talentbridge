@@ -8,8 +8,8 @@ const POR_PAGINA = 20;
 export class VacantesRepository {
   constructor(private readonly db: DatabaseService) {}
 
-  buscar(f: BuscarVacantesDto, candidatoId: string | null) {
-    const params: unknown[] = [candidatoId];
+  buscar(f: BuscarVacantesDto) {
+    const params: unknown[] = [];
     const filtros = [`v.estado = 'activa'`, 'v.fecha_limite >= current_date'];
     const agregar = (sql: string, valor: unknown) => {
       params.push(valor);
@@ -26,15 +26,13 @@ export class VacantesRepository {
       recientes: 'v.fecha_publicacion desc',
       salario: 'v.salario_max desc nulls last',
       cierre: 'v.fecha_limite asc',
-      compatibilidad: 'compatibilidad desc nulls last, v.fecha_publicacion desc',
-    }[f.orden ?? (candidatoId ? 'compatibilidad' : 'recientes')];
+    }[f.orden ?? 'recientes'];
 
     params.push(POR_PAGINA, ((f.pagina ?? 1) - 1) * POR_PAGINA);
     return this.db.consultar(
       `select v.id, v.cargo, e.razon_social as empresa, e.id as "empresaId", c.nombre as ciudad, v.modalidad,
               v.salario_min as "salarioMin", v.salario_max as "salarioMax", tc.nombre as contrato,
-              v.experiencia_minima_anios as "experienciaMinima", v.fecha_limite as "fechaLimite",
-              case when $1::uuid is null then null else fn_calcular_compatibilidad($1::uuid, v.id) end as compatibilidad
+              v.experiencia_minima_anios as "experienciaMinima", v.fecha_limite as "fechaLimite"
        from vacantes v
        join empresas e on e.id = v.empresa_id
        join tipos_contrato tc on tc.id = v.tipo_contrato_id
@@ -100,8 +98,7 @@ export class VacantesRepository {
 
   propias(empresaId: string, estado?: string) {
     return this.db.consultar(
-      `select v.id, v.cargo, v.estado, v.fecha_limite as "fechaLimite", count(p.id)::int as postulados,
-              round(avg(p.compatibilidad), 1) as "compatibilidadPromedio"
+      `select v.id, v.cargo, v.estado, v.fecha_limite as "fechaLimite", count(p.id)::int as postulados
        from vacantes v
        left join postulaciones p on p.vacante_id = v.id and p.estado <> 'cancelada'
        where v.empresa_id = $1 and v.estado <> 'eliminada' and ($2::estado_vacante is null or v.estado = $2::estado_vacante)

@@ -259,7 +259,6 @@ create table postulaciones (
   vacante_id uuid not null references vacantes(id) on delete restrict,
   hoja_vida_id uuid references hojas_vida(id) on delete set null,
   estado estado_postulacion not null default 'recibida',
-  compatibilidad numeric(5,2) check (compatibilidad between 0 and 100),
   fecha_postulacion timestamptz not null default now(),
   actualizado_en timestamptz not null default now(),
   unique (candidato_id, vacante_id)

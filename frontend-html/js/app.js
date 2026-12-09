@@ -14,7 +14,6 @@ const UI = (() => {
     ["dashboard.html", "▦", "Inicio"],
     ["vacantes.html", "⌕", "Buscar vacantes"],
     ["postulaciones.html", "☰", "Mis postulaciones"],
-    ["ruta.html", "↗", "Mi ruta de cursos"],
     ["#", "✉", "Mensajes"],
     ["#", "◷", "Entrevistas"],
     ["#", "☺", "Mi perfil"]
@@ -50,7 +49,7 @@ const UI = (() => {
           <span class="nombre"><b>${esc(u.nombre)}</b><small>Candidato</small></span>
         </div>
       </div>`;
-    $("#salir").addEventListener("click", () => { try { localStorage.removeItem("tb_sesion"); } catch (e) {} });
+    $("#salir").addEventListener("click", () => TB.borrar("sesion"));
     $("#reiniciar").addEventListener("click", e => {
       e.preventDefault();
       const s = sesion();
@@ -111,10 +110,7 @@ const UI = (() => {
     }
   });
 
-  const anillo = n => `<div class="anillo" style="--valor:${n};--color-anillo:${TB.colorNivel(n)}" role="img" aria-label="Compatibilidad ${Math.round(n)} %"><span>${Math.round(n)}%</span></div>`;
   const logo = e => `<span class="logo-emp" style="background:${e.color}" aria-hidden="true">${e.sigla}</span>`;
-  const estrellas = n => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
-  const chipSello = s => `<span class="chip ${s === "Responde rápido" ? "chip-verde" : s === "Suele no responder" ? "chip-rojo" : ""}">${esc(s)}</span>`;
 
-  return { $, $$, esc, sesion, proteger, layout, toast, modal, cerrarModal, confirmar, anillo, logo, estrellas, chipSello };
+  return { $, $$, esc, sesion, proteger, layout, toast, modal, cerrarModal, confirmar, logo };
 })();

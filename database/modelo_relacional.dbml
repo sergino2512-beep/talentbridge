@@ -89,10 +89,6 @@ Enum tipo_notificacion {
   "vacante_recomendada"
   "cuenta"
   "reporte"
-  "curso_sugerido"
-  "curso_completado"
-  "preentrevista"
-  "calificacion_empresa"
 }
 
 Enum objetivo_reporte {
@@ -112,27 +108,6 @@ Enum estado_solicitud {
   "pendiente"
   "procesada"
   "rechazada"
-}
-
-Enum estado_curso_candidato {
-  "sugerido"
-  "inscrito"
-  "en_curso"
-  "completado"
-  "abandonado"
-}
-
-Enum modalidad_curso {
-  "virtual"
-  "presencial"
-  "mixta"
-}
-
-Enum estado_preentrevista {
-  "pendiente"
-  "en_progreso"
-  "completada"
-  "expirada"
 }
 
 Table usuarios {
@@ -332,11 +307,9 @@ Table vacante_requisitos {
 Table vacante_habilidades {
   vacante_id uuid [note: 'Referencia a vacantes']
   habilidad_id integer [note: 'Referencia a habilidades']
-  obligatoria boolean [not null, default: `true`, note: 'Si cuenta para la compatibilidad (true) o es deseable']
   indexes {
     (vacante_id, habilidad_id) [pk]
   }
-  Note: 'Habilidades que pide la vacante; base del cálculo de compatibilidad'
 }
 
 Table postulaciones {
@@ -345,7 +318,6 @@ Table postulaciones {
   vacante_id uuid [not null, note: 'Referencia a vacantes']
   hoja_vida_id uuid [note: 'Referencia a hojas_vida']
   estado estado_postulacion [not null, default: `'recibida'::estado_postulacion`, note: 'recibida, en_revision, preseleccionado, entrevista, seleccionado, rechazado o cancelada']
-  compatibilidad numeric(5,2) [note: 'Porcentaje 0-100 calculado por fn_calcular_compatibilidad']
   fecha_postulacion timestamptz [not null, default: `now()`, note: 'Fecha del servidor al postularse']
   actualizado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de la última modificación (la actualiza un trigger)']
   indexes {
@@ -521,133 +493,6 @@ Table tipos_empleo {
   Note: 'Jornadas: tiempo completo, medio tiempo, prácticas...'
 }
 
-Table cursos {
-  id integer [pk, default: `nextval('cursos_id_seq'::regclass)`, note: 'Identificador único']
-  nombre varchar(200) [not null, note: 'Nombre']
-  proveedor varchar(100) [not null, default: `'SENA - Sofía Plus'::character varying`, note: 'Quién ofrece el curso']
-  url varchar(300) [not null, note: 'Enlace de inscripción']
-  duracion_horas smallint [not null, note: 'Duración en horas']
-  modalidad modalidad_curso [not null, default: `'virtual'::modalidad_curso`, note: 'Virtual, presencial o mixta']
-  gratuito boolean [not null, default: `true`, note: 'Si no tiene costo']
-  certificable boolean [not null, default: `true`, note: 'Si entrega certificado']
-  activo boolean [not null, default: `true`, note: 'Si se sigue ofreciendo']
-  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
-  indexes {
-    (proveedor, nombre) [unique]
-  }
-  Note: 'Cursos gratuitos (SENA Sofía Plus y otros) para cerrar brechas de habilidades'
-}
-
-Table curso_habilidades {
-  curso_id integer [note: 'Referencia a cursos']
-  habilidad_id integer [note: 'Referencia a habilidades']
-  nivel_que_otorga smallint [not null, default: `3`, note: 'Nivel de la habilidad que se suma al perfil al completar el curso']
-  indexes {
-    (curso_id, habilidad_id) [pk]
-  }
-  Note: 'Habilidades que otorga cada curso y con qué nivel'
-}
-
-Table candidato_cursos {
-  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
-  candidato_id uuid [not null, note: 'Referencia a candidatos']
-  curso_id integer [not null, note: 'Referencia a cursos']
-  vacante_objetivo_id uuid [note: 'Vacante que originó la sugerencia del curso']
-  estado estado_curso_candidato [not null, default: `'sugerido'::estado_curso_candidato`, note: 'sugerido, inscrito, en_curso, completado o abandonado']
-  progreso smallint [not null, default: `0`, note: 'Avance de 0 a 100 %']
-  fecha_inicio date [note: 'Inicio del curso']
-  fecha_fin date [note: 'Finalización del curso']
-  certificado_url text [note: 'Certificado subido por el candidato']
-  actualizado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de la última modificación (la actualiza un trigger)']
-  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
-  indexes {
-    (candidato_id, curso_id) [unique]
-  }
-  Note: 'Ruta de aprendizaje del candidato: cursos sugeridos, en curso y completados'
-}
-
-Table referencias_insercion {
-  id integer [pk, default: `nextval('referencias_insercion_id_seq'::regclass)`, note: 'Identificador único']
-  nivel nivel_educativo [not null, note: 'Nivel educativo']
-  area_id smallint [note: 'Referencia a areas_profesionales']
-  dias_promedio integer [not null, note: 'Días promedio hasta conseguir empleo']
-  fuente varchar(200) [not null, note: 'Origen del dato']
-  anio smallint [not null, note: 'Año del dato']
-  indexes {
-    (nivel, area_id, anio) [unique]
-  }
-  Note: 'Días promedio para conseguir empleo por nivel educativo (datos de la investigación)'
-}
-
-Table indices_empleabilidad {
-  id bigint [pk, default: `nextval('indices_empleabilidad_id_seq'::regclass)`, note: 'Identificador único']
-  candidato_id uuid [not null, note: 'Referencia a candidatos']
-  puntaje numeric(5,2) [not null, note: 'Índice de 0 a 100']
-  dias_estimados integer [not null, note: 'Días estimados para conseguir empleo']
-  factores jsonb [not null, default: `'{}'::jsonb`, note: 'Puntaje por factor (perfil, mercado, formación, experiencia, idioma, actividad)']
-  recomendaciones jsonb [not null, default: `'[]'::jsonb`, note: 'Acciones sugeridas para subir el índice']
-  calculado_en timestamptz [not null, default: `now()`, note: 'Fecha del cálculo']
-  Note: 'Histórico del índice de empleabilidad de cada candidato'
-}
-
-Table calificaciones_empresa {
-  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
-  postulacion_id uuid [not null, unique, note: 'Referencia a postulaciones']
-  candidato_id uuid [not null, note: 'Referencia a candidatos']
-  empresa_id uuid [not null, note: 'Referencia a empresas']
-  puntaje_comunicacion smallint [not null, note: '1 a 5: qué tan clara y oportuna fue la comunicación']
-  puntaje_trato smallint [not null, note: '1 a 5: trato recibido']
-  puntaje_cumplimiento smallint [not null, note: '1 a 5: cumplimiento de tiempos y lo ofrecido']
-  recibio_retroalimentacion boolean [not null, default: `false`, note: 'Si la empresa explicó el resultado']
-  comentario varchar(1000) [note: 'Opinión del candidato']
-  anonima boolean [not null, default: `true`, note: 'Ocultar el nombre del candidato']
-  visible boolean [not null, default: `true`, note: 'El administrador puede ocultarla si es abusiva']
-  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
-  Note: 'Calificación que da el candidato a la empresa sobre el proceso'
-}
-
-Table banco_preguntas {
-  id integer [pk, default: `nextval('banco_preguntas_id_seq'::regclass)`, note: 'Identificador único']
-  area_id smallint [note: 'Referencia a areas_profesionales']
-  habilidad_id integer [note: 'Referencia a habilidades']
-  tipo varchar(20) [not null, note: 'Técnica, conductual o situacional']
-  pregunta varchar(500) [not null, unique, note: 'Texto de la pregunta']
-  activa boolean [not null, default: `true`, note: 'Si se usa en nuevas pre-entrevistas']
-  Note: 'Preguntas para pre-entrevistas por área o habilidad'
-}
-
-Table preentrevistas {
-  id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
-  postulacion_id uuid [not null, unique, note: 'Referencia a postulaciones']
-  estado estado_preentrevista [not null, default: `'pendiente'::estado_preentrevista`, note: 'pendiente, en_progreso, completada o expirada']
-  puntaje numeric(5,2) [note: 'Puntaje global 0-100 dado por la IA']
-  resumen varchar(3000) [note: 'Resumen para la empresa generado por IA']
-  fortalezas jsonb [not null, default: `'[]'::jsonb`, note: 'Fortalezas detectadas (JSON)']
-  alertas jsonb [not null, default: `'[]'::jsonb`, note: 'Puntos a revisar en la entrevista (JSON)']
-  modelo_ia varchar(60) [note: 'Modelo de IA que evaluó']
-  vence_en timestamptz [not null, default: `(now() + '5 days'::interval)`, note: 'Fecha límite para responder']
-  iniciada_en timestamptz [note: 'Cuándo empezó a responder']
-  completada_en timestamptz [note: 'Cuándo terminó']
-  creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
-  Note: 'Pre-entrevista de una postulación con el resumen generado por IA'
-}
-
-Table preentrevista_respuestas {
-  id bigint [pk, default: `nextval('preentrevista_respuestas_id_seq'::regclass)`, note: 'Identificador único']
-  preentrevista_id uuid [not null, note: 'Referencia a preentrevistas']
-  pregunta_id integer [note: 'Referencia a banco_preguntas']
-  orden smallint [not null, note: 'Posición de la pregunta']
-  pregunta varchar(500) [not null, note: 'Texto de la pregunta (copia)']
-  respuesta varchar(4000) [note: 'Respuesta del candidato']
-  puntaje smallint [note: 'Calificación 0-10 de la IA']
-  retroalimentacion varchar(1000) [note: 'Comentario de la IA sobre la respuesta']
-  respondida_en timestamptz [note: 'Fecha de la respuesta']
-  indexes {
-    (preentrevista_id, orden) [unique]
-  }
-  Note: 'Preguntas y respuestas de cada pre-entrevista con su evaluación'
-}
-
 Ref: ciudades.departamento_id > departamentos.id
 Ref: vacante_requisitos.vacante_id > vacantes.id [delete: cascade]
 Ref: candidatos.usuario_id - usuarios.id [delete: cascade]
@@ -697,21 +542,6 @@ Ref: reportes.reportante_id > usuarios.id
 Ref: reportes.vacante_id > vacantes.id [delete: set null]
 Ref: reportes.usuario_reportado_id > usuarios.id [delete: set null]
 Ref: reportes.resuelto_por > usuarios.id
-Ref: curso_habilidades.curso_id > cursos.id [delete: cascade]
-Ref: curso_habilidades.habilidad_id > habilidades.id
-Ref: candidato_cursos.candidato_id > candidatos.id [delete: cascade]
-Ref: candidato_cursos.curso_id > cursos.id
-Ref: candidato_cursos.vacante_objetivo_id > vacantes.id [delete: set null]
-Ref: referencias_insercion.area_id > areas_profesionales.id
-Ref: indices_empleabilidad.candidato_id > candidatos.id [delete: cascade]
-Ref: calificaciones_empresa.postulacion_id - postulaciones.id [delete: cascade]
-Ref: calificaciones_empresa.candidato_id > candidatos.id [delete: cascade]
-Ref: calificaciones_empresa.empresa_id > empresas.id [delete: cascade]
-Ref: banco_preguntas.area_id > areas_profesionales.id
-Ref: banco_preguntas.habilidad_id > habilidades.id
-Ref: preentrevistas.postulacion_id - postulaciones.id [delete: cascade]
-Ref: preentrevista_respuestas.preentrevista_id > preentrevistas.id [delete: cascade]
-Ref: preentrevista_respuestas.pregunta_id > banco_preguntas.id
 
 TableGroup acceso {
   usuarios
@@ -774,23 +604,3 @@ TableGroup catlogo {
   tipos_empleo
 }
 
-TableGroup diferencial_brechas {
-  cursos
-  curso_habilidades
-  candidato_cursos
-}
-
-TableGroup diferencial_empleabilidad {
-  referencias_insercion
-  indices_empleabilidad
-}
-
-TableGroup diferencial_reputacin {
-  calificaciones_empresa
-}
-
-TableGroup diferencial_pre_entrevista_ia {
-  banco_preguntas
-  preentrevistas
-  preentrevista_respuestas
-}

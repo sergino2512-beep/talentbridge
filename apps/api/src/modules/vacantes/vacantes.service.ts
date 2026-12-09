@@ -7,8 +7,8 @@ import { VacantesRepository } from './vacantes.repository';
 export class VacantesService {
   constructor(private readonly repo: VacantesRepository) {}
 
-  buscar(filtros: BuscarVacantesDto, usuario?: UsuarioSesion) {
-    return this.repo.buscar(filtros, usuario?.rol === 'candidato' ? usuario.perfilId : null);
+  buscar(filtros: BuscarVacantesDto) {
+    return this.repo.buscar(filtros);
   }
 
   async detalle(id: string) {

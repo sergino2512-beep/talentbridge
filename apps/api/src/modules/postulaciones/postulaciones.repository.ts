@@ -34,10 +34,10 @@ export class PostulacionesRepository {
   }
 
   crear(candidatoId: string, vacanteId: string) {
-    return this.db.uno<{ id: string; estado: string; compatibilidad: string }>(
+    return this.db.uno<{ id: string; estado: string }>(
       `insert into postulaciones (candidato_id, vacante_id, hoja_vida_id)
        values ($1, $2, (select id from hojas_vida where candidato_id = $1 and es_actual))
-       returning id, estado, compatibilidad`,
+       returning id, estado`,
       [candidatoId, vacanteId],
     );
   }
@@ -96,12 +96,10 @@ export class PostulacionesRepository {
 
   delCandidato(candidatoId: string) {
     return this.db.consultar(
-      `select p.id, p.estado, p.compatibilidad, p.fecha_postulacion as "fechaPostulacion",
+      `select p.id, p.estado, p.fecha_postulacion as "fechaPostulacion",
               v.id as "vacanteId", v.cargo, e.razon_social as empresa,
               coalesce((select json_agg(json_build_object('estado', h.estado_nuevo, 'fecha', h.fecha, 'observacion', h.observacion) order by h.fecha)
-                        from historial_estados_postulacion h where h.postulacion_id = p.id), '[]') as historial,
-              exists (select 1 from preentrevistas pe where pe.postulacion_id = p.id and pe.estado in ('pendiente', 'en_progreso')) as "preentrevistaPendiente",
-              exists (select 1 from calificaciones_empresa ce where ce.postulacion_id = p.id) as calificada
+                        from historial_estados_postulacion h where h.postulacion_id = p.id), '[]') as historial
        from postulaciones p
        join vacantes v on v.id = p.vacante_id
        join empresas e on e.id = v.empresa_id
@@ -113,14 +111,14 @@ export class PostulacionesRepository {
 
   deVacante(vacanteId: string, estado?: string) {
     return this.db.consultar(
-      `select p.id, p.estado, p.compatibilidad, p.fecha_postulacion as "fechaPostulacion",
+      `select p.id, p.estado, p.fecha_postulacion as "fechaPostulacion",
               c.id as "candidatoId", c.nombres || ' ' || c.apellidos as candidato, c.titular_profesional as titular,
-              fn_anios_experiencia(c.id) as "aniosExperiencia",
-              rank() over (order by p.compatibilidad desc nulls last) as puesto
+              (select coalesce(sum(extract(year from age(coalesce(x.fecha_fin, current_date), x.fecha_inicio))), 0)
+               from experiencias_laborales x where x.candidato_id = c.id)::int as "aniosExperiencia"
        from postulaciones p
        join candidatos c on c.id = p.candidato_id
        where p.vacante_id = $1 and p.estado <> 'cancelada' and ($2::estado_postulacion is null or p.estado = $2::estado_postulacion)
-       order by p.compatibilidad desc nulls last, p.fecha_postulacion`,
+       order by p.fecha_postulacion`,
       [vacanteId, estado ?? null],
     );
   }

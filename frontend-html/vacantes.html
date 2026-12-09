@@ -21,7 +21,7 @@
           <div>
             <div class="migas">Vacantes y postulaciones</div>
             <h1>Buscar vacantes</h1>
-            <p>Ordenadas por tu compatibilidad. Te mostramos qué te falta y cómo conseguirlo.</p>
+            <p>Filtra por modalidad, ciudad, contrato, salario y experiencia.</p>
           </div>
         </div>
 
@@ -73,7 +73,6 @@
               <fieldset>
                 <legend>Otros</legend>
                 <label class="opcion"><input type="checkbox" name="favoritas" id="favoritas"> Solo mis favoritas</label>
-                <label class="opcion"><input type="checkbox" name="responden" id="responden"> Empresas que responden</label>
               </fieldset>
               <button class="btn btn-secundario btn-bloque btn-sm" type="reset">Limpiar filtros</button>
             </form>
@@ -84,7 +83,6 @@
               <b id="total" aria-live="polite"></b>
               <label class="opcion">Ordenar por
                 <select class="control" id="orden">
-                  <option value="compatibilidad">Mayor compatibilidad</option>
                   <option value="recientes">Más recientes</option>
                   <option value="salario">Mayor salario</option>
                   <option value="cierre">Cierran pronto</option>
@@ -118,8 +116,7 @@
       contrato: UI.$("#contrato").value,
       salario: +UI.$("#salario").value,
       experiencia: UI.$("#experiencia").value,
-      favoritas: UI.$("#favoritas").checked,
-      responden: UI.$("#responden").checked
+      favoritas: UI.$("#favoritas").checked
     });
 
     const coincide = (v, f) => {
@@ -131,15 +128,13 @@
         && (!f.contrato || v.contrato === f.contrato)
         && (!f.salario || v.salarioMax >= f.salario)
         && (f.experiencia === "" || v.experiencia <= +f.experiencia)
-        && (!f.favoritas || estado.favoritos.includes(v.id))
-        && (!f.responden || e.reputacion.sello !== "Suele no responder");
+        && (!f.favoritas || estado.favoritos.includes(v.id));
     };
 
     const ordenar = (a, b) => ({
-      compatibilidad: b.c - a.c,
-      recientes: a.v.publicada - b.v.publicada,
-      salario: b.v.salarioMax - a.v.salarioMax,
-      cierre: a.v.cierra - b.v.cierra
+      recientes: a.publicada - b.publicada,
+      salario: b.salarioMax - a.salarioMax,
+      cierre: a.cierra - b.cierra
     })[UI.$("#orden").value];
 
     const postulada = id => estado.postulaciones.find(p => p.vacante === id && p.estado !== "cancelada");
@@ -147,9 +142,9 @@
     const pintar = () => {
       const f = filtros();
       UI.$("#salario-valor").textContent = f.salario ? TB.pesos(f.salario) : "Cualquiera";
-      const lista = TB.vacantes.filter(v => coincide(v, f)).map(v => ({ v, c: TB.compatibilidad(v).total })).sort(ordenar);
+      const lista = TB.vacantes.filter(v => coincide(v, f)).sort(ordenar);
       UI.$("#total").textContent = `${lista.length} vacante${lista.length === 1 ? "" : "s"} encontrada${lista.length === 1 ? "" : "s"}`;
-      UI.$("#resultados").innerHTML = lista.map(({ v, c }) => {
+      UI.$("#resultados").innerHTML = lista.map(v => {
         const e = TB.empresa(v.empresa);
         const fav = estado.favoritos.includes(v.id);
         const post = postulada(v.id);
@@ -157,13 +152,12 @@
           ${UI.logo(e)}
           <div>
             <h3>${UI.esc(v.cargo)}</h3>
-            <div class="empresa">${UI.esc(e.nombre)} ${e.verificada ? '<span class="chip chip-azul">✓ Verificada</span>' : ""} ${UI.chipSello(e.reputacion.sello)}</div>
+            <div class="empresa">${UI.esc(e.nombre)} ${e.verificada ? '<span class="chip chip-azul">✓ Verificada</span>' : ""}</div>
             <div class="meta"><span>📍 ${v.ciudad || "Remoto"}</span><span>${TB.modalidades[v.modalidad]}</span><span>💰 ${TB.salario(v)}</span><span>${v.contrato}</span><span>Publicada ${TB.hace(v.publicada)}</span></div>
-            <div class="chips">${v.obligatorias.map(h => `<span class="chip ${estado.usuario.habilidades[h] ? "chip-verde" : "chip-ambar"}">${estado.usuario.habilidades[h] ? "✓" : "+"} ${TB.habilidades[h]}</span>`).join("")}</div>
+            <div class="chips">${v.obligatorias.map(h => `<span class="chip">${TB.habilidades[h]}</span>`).join("")}</div>
           </div>
           <div class="derecha">
             <button class="favorito ${fav ? "activo" : ""}" data-fav="${v.id}" aria-pressed="${fav}" aria-label="${fav ? "Quitar de" : "Guardar en"} favoritos">★</button>
-            ${UI.anillo(c)}
             ${post ? `<span class="chip chip-azul">${TB.etiquetas[post.estado]}</span>` : `<small>Cierra en ${v.cierra} días</small>`}
           </div>
         </article>`;
@@ -175,12 +169,7 @@
       if (!v) return;
       actual = id;
       const e = TB.empresa(v.empresa);
-      const m = TB.compatibilidad(v);
-      const br = TB.brechas(v);
       const post = postulada(id);
-      const tiene = v.obligatorias.concat(v.deseables).filter(h => estado.usuario.habilidades[h]);
-      const r = e.reputacion;
-      const enRuta = c => estado.ruta.some(x => x.curso === c);
 
       UI.$("#panel").innerHTML = `
         <div class="panel-cab">
@@ -189,16 +178,6 @@
           <button class="btn-icono cerrar" id="cerrar-panel" aria-label="Cerrar detalle">✕</button>
         </div>
         <div class="panel-cuerpo">
-          <section>
-            <div class="match-detalle">
-              ${UI.anillo(m.total)}
-              <div class="desglose">
-                <div class="factor"><span>Habilidades</span><div class="barra"><i style="width:${m.tHab / 70 * 100}%"></i></div><span>${Math.round(m.tHab)}/70</span></div>
-                <div class="factor"><span>Experiencia</span><div class="barra"><i style="width:${m.tExp / 20 * 100}%"></i></div><span>${Math.round(m.tExp)}/20</span></div>
-                <div class="factor"><span>Modalidad</span><div class="barra"><i style="width:${m.tMod * 10}%"></i></div><span>${m.tMod}/10</span></div>
-              </div>
-            </div>
-          </section>
           <section>
             <div class="datos-grid">
               <div class="dato"><small>Salario</small><b>${TB.salario(v)}</b></div>
@@ -214,25 +193,8 @@
           <section>
             <h3>Habilidades</h3>
             <div class="habilidades-lista">
-              ${tiene.map(h => `<span class="chip chip-verde">✓ ${TB.habilidades[h]}</span>`).join("")}
-              ${br.map(b => `<span class="chip ${b.obligatoria ? "chip-ambar" : ""}">+ ${TB.habilidades[b.habilidad]}${b.obligatoria ? "" : " (deseable)"}</span>`).join("")}
-            </div>
-          </section>
-          ${br.length ? `<section>
-            <div class="brecha">
-              <h3>Tu ruta para llegar al 100 % <span class="chip chip-ambar">Diferencial</span></h3>
-              ${br.map(b => `<div class="brecha-item">
-                <span class="info"><b>${TB.habilidades[b.habilidad]}</b>${b.curso ? `<small>${UI.esc(b.curso.nombre)} · SENA Sofía Plus · ${b.curso.horas} h · gratis</small>` : "<small>Sin curso disponible en el catálogo</small>"}</span>
-                ${b.curso ? `<button class="btn btn-sm ${enRuta(b.curso.id) ? "btn-secundario" : "btn-primario"}" data-ruta="${b.curso.id}" ${enRuta(b.curso.id) ? "disabled" : ""}>${enRuta(b.curso.id) ? "En tu ruta" : "Agregar"}</button>` : ""}
-              </div>`).join("")}
-            </div>
-          </section>` : ""}
-          <section>
-            <h3>Reputación de la empresa ${UI.chipSello(r.sello)}</h3>
-            <div class="reputacion">
-              <div class="dato"><small>Responde</small><b>${r.tasa} %</b></div>
-              <div class="dato"><small>Tiempo de respuesta</small><b>${r.dias} días</b></div>
-              <div class="dato"><small>Calificación (${r.calificaciones})</small><b class="estrellas" aria-label="${r.promedio} de 5">${UI.estrellas(r.promedio)}</b></div>
+              ${v.obligatorias.map(h => `<span class="chip chip-azul">${TB.habilidades[h]}</span>`).join("")}
+              ${v.deseables.map(h => `<span class="chip">${TB.habilidades[h]} (deseable)</span>`).join("")}
             </div>
           </section>
         </div>`;
@@ -247,13 +209,6 @@
       UI.$("#cerrar-panel").focus();
       UI.$("#cerrar-panel").addEventListener("click", cerrar);
 
-      UI.$$("[data-ruta]").forEach(b => b.addEventListener("click", () => {
-        TB.agregarRuta(+b.dataset.ruta, id);
-        b.textContent = "En tu ruta";
-        b.disabled = true;
-        b.className = "btn btn-sm btn-secundario";
-        UI.toast("Curso agregado a tu ruta de aprendizaje");
-      }));
 
       const pf = UI.$("#pie-fav");
       if (pf) pf.addEventListener("click", () => {
@@ -264,8 +219,7 @@
 
       const bp = UI.$("#postular");
       if (bp) bp.addEventListener("click", () => {
-        const aviso = m.faltan.length ? ` Te faltan ${m.faltan.length} habilidad(es) obligatoria(s); puedes postularte igual.` : "";
-        UI.confirmar("Confirmar postulación", `Enviaremos tu hoja de vida actual (HV_Laura_Martinez.pdf) a ${e.nombre}. Compatibilidad: ${Math.round(m.total)} %.${aviso}`, () => {
+        UI.confirmar("Confirmar postulación", `Enviaremos tu hoja de vida actual (HV_Laura_Martinez.pdf) a ${e.nombre}.`, () => {
           if (TB.postular(id)) {
             UI.toast("¡Postulación enviada! La empresa recibió tu hoja de vida.");
             UI.layout("vacantes.html");

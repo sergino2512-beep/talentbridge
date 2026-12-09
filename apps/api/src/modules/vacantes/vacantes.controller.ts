@@ -12,8 +12,8 @@ export class VacantesController {
 
   @Publico()
   @Get('vacantes')
-  buscar(@Query() filtros: BuscarVacantesDto, @UsuarioActual() usuario?: UsuarioSesion) {
-    return this.servicio.buscar(filtros, usuario);
+  buscar(@Query() filtros: BuscarVacantesDto) {
+    return this.servicio.buscar(filtros);
   }
 
   @Publico()

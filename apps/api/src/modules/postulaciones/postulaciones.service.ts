@@ -37,7 +37,7 @@ export class PostulacionesService {
 
     const p = await this.repo.crear(usuario.perfilId!, vacanteId);
     this.eventos.emit(EVENTO_POSTULACION_CREADA, { postulacionId: p!.id });
-    return { ...p, compatibilidad: Number(p!.compatibilidad) };
+    return p;
   }
 
   mias(usuario: UsuarioSesion) {

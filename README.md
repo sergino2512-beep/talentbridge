@@ -1,18 +1,18 @@
 # TalentBridge
 
-Plataforma de empleo para Colombia que conecta candidatos y empresas, y además le muestra al candidato **qué le falta para conseguir el empleo y cómo conseguirlo gratis**.
+Plataforma de empleo para Colombia que conecta candidatos y empresas: las empresas publican vacantes, los candidatos se postulan y ambos siguen el proceso por etapas.
 
-Proyecto formativo ADSO · SENA (ficha 3410706) · Equipo: Sara Gonzales, Karol Aristizabal, Felipe Rodriguez y Alejandro Pérez.
+Proyecto formativo ADSO · SENA (ficha 3410706) · Equipo: Sara Gonzales, Karol Aristizabal y Alejandro Pérez.
 
-## Funciones diferenciales
+## Funciones
 
-| Función | Qué hace | Dónde vive |
-|---|---|---|
-| Match con IA | Compatibilidad 0-100 (70 % habilidades, 20 % experiencia, 10 % modalidad) y recomendaciones | `fn_calcular_compatibilidad`, módulo `match` |
-| Ruta para cerrar brechas | Por cada habilidad que falta sugiere un curso gratuito del SENA; al completarlo la suma al perfil y recalcula la compatibilidad | `fn_brechas`, `fn_sugerir_ruta`, trigger `tg_curso_completado`, módulo `brechas` |
-| Índice de empleabilidad | Puntaje 0-100 por factores y días estimados para conseguir empleo, con recomendaciones | `fn_calcular_empleabilidad`, módulo `empleabilidad` |
-| Reputación de empresas | Tasa y tiempo de respuesta, calificaciones de candidatos y sello "Responde rápido" / "Suele no responder" | vista `v_reputacion_empresa`, módulo `reputacion` |
-| Pre-entrevista con IA | Preguntas según la vacante, evaluación y resumen para la empresa | `fn_crear_preentrevista`, módulo `preentrevistas`, `IaClient` |
+- Registro e inicio de sesión por rol (candidato, empresa, administrador).
+- Perfil del candidato: hoja de vida, habilidades, experiencia y formación.
+- Empresas: perfil, verificación y publicación de vacantes.
+- Búsqueda de vacantes con filtros y favoritos.
+- Postulaciones con seguimiento por estados e historial.
+- Entrevistas, notificaciones y mensajes.
+- Administración y reportes.
 
 ## Estructura
 
@@ -34,7 +34,6 @@ Ejecuta los scripts en orden en el editor SQL de Supabase (o en pgAdmin / psql):
 |---|---|---|
 | `00_auth_local.sql` (simula el esquema `auth` de Supabase) | No | Sí |
 | `01_esquema.sql` | Sí | Sí |
-| `02_diferenciales.sql` | Sí | Sí |
 | `03_supabase.sql` (pg_cron y Realtime) | Sí | No |
 | `04_datos.sql` (datos de prueba) | Sí | Sí |
 | `05_crud.sql` y `06_consultas.sql` (prácticas) | Opcional | Opcional |
@@ -66,7 +65,6 @@ Variables de entorno:
 | `DATABASE_URL` | Cadena de conexión de Supabase (Settings → Database) |
 | `JWT_SECRET` | JWT secret de Supabase (Settings → API) |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Si están, el login usa Supabase Auth; si no, valida contra `auth.users` local |
-| `IA_API_KEY`, `IA_MODELO` | Si están, la pre-entrevista se evalúa con IA; si no, con el evaluador local |
 
 ## Prototipo HTML
 

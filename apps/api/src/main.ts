@@ -14,7 +14,7 @@ async function bootstrap() {
 
   const config = new DocumentBuilder()
     .setTitle('TalentBridge API')
-    .setDescription('API REST de TalentBridge: vacantes, postulaciones, match, ruta de cursos, empleabilidad, reputación y pre-entrevista con IA')
+    .setDescription('API REST de TalentBridge: autenticación, vacantes, postulaciones y notificaciones')
     .setVersion('1.0')
     .addBearerAuth()
     .build();

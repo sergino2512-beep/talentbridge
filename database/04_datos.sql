@@ -144,45 +144,6 @@ insert into vacante_habilidades (vacante_id, habilidad_id, obligatoria) values
   ('33333333-0000-0000-0000-000000000007', 12, true), ('33333333-0000-0000-0000-000000000007', 5, true),
   ('33333333-0000-0000-0000-000000000007', 15, false);
 
-insert into cursos (id, nombre, url, duracion_horas, modalidad) values
-  (1, 'Programación en JavaScript', 'https://oferta.senasofiaplus.edu.co', 40, 'virtual'),
-  (2, 'Desarrollo web con TypeScript', 'https://oferta.senasofiaplus.edu.co', 48, 'virtual'),
-  (3, 'Construcción de interfaces con React', 'https://oferta.senasofiaplus.edu.co', 60, 'virtual'),
-  (4, 'Control de versiones con Git y GitHub', 'https://oferta.senasofiaplus.edu.co', 20, 'virtual'),
-  (5, 'Administración de bases de datos PostgreSQL', 'https://oferta.senasofiaplus.edu.co', 60, 'virtual'),
-  (6, 'Contenedores con Docker', 'https://oferta.senasofiaplus.edu.co', 40, 'virtual'),
-  (7, 'Visualización de datos con Power BI', 'https://oferta.senasofiaplus.edu.co', 48, 'virtual'),
-  (8, 'Diseño de interfaces con Figma', 'https://oferta.senasofiaplus.edu.co', 40, 'virtual'),
-  (9, 'Inglés nivel B1', 'https://oferta.senasofiaplus.edu.co', 120, 'virtual'),
-  (10, 'Desarrollo de APIs con Spring Boot', 'https://oferta.senasofiaplus.edu.co', 80, 'mixta'),
-  (11, 'Desarrollo backend con Node.js y NestJS', 'https://oferta.senasofiaplus.edu.co', 60, 'virtual');
-
-select setval('cursos_id_seq', 11);
-
-insert into curso_habilidades (curso_id, habilidad_id, nivel_que_otorga) values
-  (1, 3, 3), (2, 4, 3), (3, 5, 3), (4, 14, 3), (5, 12, 3), (5, 11, 3), (6, 15, 3),
-  (7, 19, 3), (8, 16, 3), (10, 9, 3), (10, 8, 2), (11, 6, 3), (11, 7, 3);
-
-insert into referencias_insercion (nivel, area_id, dias_promedio, fuente, anio) values
-  ('bachiller', null, 180, 'Dato de ejemplo: reemplazar con resultados de la investigación del equipo', 2026),
-  ('tecnico', null, 150, 'Dato de ejemplo: reemplazar con resultados de la investigación del equipo', 2026),
-  ('tecnologo', null, 120, 'Dato de ejemplo: reemplazar con resultados de la investigación del equipo', 2026),
-  ('profesional', null, 100, 'Dato de ejemplo: reemplazar con resultados de la investigación del equipo', 2026),
-  ('especializacion', null, 90, 'Dato de ejemplo: reemplazar con resultados de la investigación del equipo', 2026);
-
-insert into banco_preguntas (area_id, habilidad_id, tipo, pregunta) values
-  (null, null, 'conductual', 'Cuéntanos sobre un proyecto en el que trabajaste en equipo y cuál fue tu aporte.'),
-  (null, null, 'conductual', 'Describe una situación en la que cometiste un error y cómo lo solucionaste.'),
-  (null, null, 'situacional', 'Si tienes dos entregas para el mismo día, ¿cómo priorizas tu trabajo?'),
-  (1, null, 'situacional', 'Un usuario reporta que la aplicación falla solo en su celular. ¿Qué pasos sigues para encontrar el problema?'),
-  (null, 5, 'tecnica', '¿Para qué sirve el hook useEffect en React y cuándo se ejecuta?'),
-  (null, 4, 'tecnica', '¿Qué ventaja tiene TypeScript sobre JavaScript en un proyecto de equipo?'),
-  (null, 3, 'tecnica', 'Explica la diferencia entre let, const y var en JavaScript.'),
-  (null, 14, 'tecnica', '¿Qué es un pull request y por qué se revisa antes de unir a main?'),
-  (null, 9, 'tecnica', '¿Qué hace la anotación @Transactional en Spring Boot?'),
-  (null, 12, 'tecnica', '¿Cuál es la diferencia entre un INNER JOIN y un LEFT JOIN?'),
-  (null, 19, 'tecnica', '¿Qué es una medida en Power BI y en qué se diferencia de una columna calculada?'),
-  (6, null, 'situacional', 'Llega un pedido incompleto al centro de distribución. ¿Qué haces?');
 
 insert into postulaciones (id, candidato_id, vacante_id, hoja_vida_id, estado, fecha_postulacion)
 select v.id, v.candidato_id, v.vacante_id, hv.id, v.estado::estado_postulacion, now() - v.dias * interval '1 day'
@@ -232,27 +193,9 @@ insert into notificaciones (usuario_id, tipo, titulo, mensaje, entidad, entidad_
   ('00000000-0000-0000-0000-0000000000e1', 'nueva_postulacion', 'Nueva postulación', 'Andrés Rojas se postuló a Aprendiz SENA en Bases de Datos', 'postulacion', '44444444-0000-0000-0000-000000000008', false),
   ('00000000-0000-0000-0000-0000000000c3', 'seleccion', '¡Fuiste seleccionada!', 'Andina Logística te seleccionó para Analista de Datos Logísticos', 'postulacion', '44444444-0000-0000-0000-000000000004', true);
 
-insert into calificaciones_empresa (postulacion_id, candidato_id, empresa_id, puntaje_comunicacion, puntaje_trato, puntaje_cumplimiento, recibio_retroalimentacion, comentario) values
-  ('44444444-0000-0000-0000-000000000004', '11111111-0000-0000-0000-000000000003', '22222222-0000-0000-0000-000000000002', 5, 5, 4, true, 'Respondieron rápido y explicaron cada etapa.'),
-  ('44444444-0000-0000-0000-000000000005', '11111111-0000-0000-0000-000000000003', '22222222-0000-0000-0000-000000000001', 4, 4, 4, true, 'Me dijeron qué me faltaba para el cargo.'),
-  ('44444444-0000-0000-0000-000000000006', '11111111-0000-0000-0000-000000000001', '22222222-0000-0000-0000-000000000002', 1, 3, 1, false, 'Nunca revisaron mi postulación.');
-
 insert into reportes (reportante_id, objetivo, vacante_id, motivo) values
   ('00000000-0000-0000-0000-0000000000c4', 'vacante', '33333333-0000-0000-0000-000000000005', 'La vacante pide pagar un curso antes de la entrevista.');
 
 insert into auditoria (usuario_id, accion, entidad, entidad_id, detalle) values
   ('00000000-0000-0000-0000-0000000000a1', 'aprobar_vacante', 'vacante', '33333333-0000-0000-0000-000000000001', '{"estado": "activa"}'),
   ('00000000-0000-0000-0000-0000000000a1', 'verificar_empresa', 'empresa', '22222222-0000-0000-0000-000000000001', '{"verificada": true}');
-
-select fn_sugerir_ruta('11111111-0000-0000-0000-000000000001', '33333333-0000-0000-0000-000000000001');
-select fn_sugerir_ruta('11111111-0000-0000-0000-000000000001', '33333333-0000-0000-0000-000000000003');
-
-update candidato_cursos set estado = 'en_curso', progreso = 40, fecha_inicio = current_date - 10
-where candidato_id = '11111111-0000-0000-0000-000000000001' and curso_id = 2;
-
-update candidato_cursos set estado = 'completado', progreso = 100, fecha_inicio = current_date - 30, fecha_fin = current_date - 2
-where candidato_id = '11111111-0000-0000-0000-000000000001' and curso_id = 5;
-
-select fn_crear_preentrevista('44444444-0000-0000-0000-000000000002', 4);
-
-select fn_calcular_empleabilidad(id) from candidatos;
