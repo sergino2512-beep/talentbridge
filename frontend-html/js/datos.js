@@ -41,7 +41,7 @@ const TB = (() => {
 
   const usuarioBase = {
     nombre: "Laura Martínez", iniciales: "LM", correo: "candidato@talentbridge.com", rol: "candidato",
-    titular: "Tecnóloga en ADSO | Desarrolladora frontend", aniosExperiencia: 0.5, modalidades: ["hibrido", "remoto"],
+    aniosExperiencia: 0.5, modalidades: ["hibrido", "remoto"],
     habilidades: { 1: 4, 2: 4, 3: 3, 5: 3, 11: 3, 14: 3, 12: 3 }
   };
 

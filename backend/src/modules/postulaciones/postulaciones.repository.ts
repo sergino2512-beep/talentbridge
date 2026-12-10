@@ -112,7 +112,7 @@ export class PostulacionesRepository {
   deVacante(vacanteId: string, estado?: string) {
     return this.db.consultar(
       `select p.id, p.estado, p.fecha_postulacion as "fechaPostulacion",
-              c.id as "candidatoId", c.nombres || ' ' || c.apellidos as candidato, c.titular_profesional as titular,
+              c.id as "candidatoId", c.nombres || ' ' || c.apellidos as candidato,
               (select coalesce(sum(extract(year from age(coalesce(x.fecha_fin, current_date), x.fecha_inicio))), 0)
                from experiencias_laborales x where x.candidato_id = c.id)::int as "aniosExperiencia"
        from postulaciones p

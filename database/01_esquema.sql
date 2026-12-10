@@ -93,8 +93,9 @@ create table candidatos (
   nombres varchar(80) not null check (length(trim(nombres)) > 0),
   apellidos varchar(80) not null check (length(trim(apellidos)) > 0),
   ciudad_id integer references ciudades(id),
+  tipo_documento varchar(3) not null check (tipo_documento in ('CC', 'TI', 'CE', 'PEP', 'PPT')),
+  numero_documento varchar(15) not null check (numero_documento ~ '^[0-9A-Z]{5,15}$'),
   foto_url text,
-  titular_profesional varchar(120),
   descripcion_profesional varchar(2000),
   salario_esperado numeric(12,2) check (salario_esperado >= 0),
   modalidades_preferidas modalidad_laboral[] not null default '{}',
@@ -106,21 +107,19 @@ create table candidatos (
   bloqueado_postulaciones_hasta timestamptz,
   motivo_bloqueo varchar(255),
   creado_en timestamptz not null default now(),
-  actualizado_en timestamptz not null default now()
+  actualizado_en timestamptz not null default now(),
+  unique (tipo_documento, numero_documento)
 );
 
 create table formaciones_academicas (
   id uuid primary key default gen_random_uuid(),
   candidato_id uuid not null references candidatos(id) on delete cascade,
   institucion varchar(150) not null,
-  programa varchar(150) not null,
+  titulo varchar(150) not null,
   nivel nivel_educativo not null,
-  titulo varchar(150),
   fecha_inicio date not null,
   fecha_fin date,
-  en_curso boolean not null default false,
-  check (fecha_fin is null or fecha_fin >= fecha_inicio),
-  check (en_curso or fecha_fin is not null)
+  check (fecha_fin is null or fecha_fin >= fecha_inicio)
 );
 
 create table experiencias_laborales (
@@ -131,9 +130,7 @@ create table experiencias_laborales (
   funciones varchar(2000),
   fecha_inicio date not null,
   fecha_fin date,
-  trabajo_actual boolean not null default false,
-  check (fecha_fin is null or fecha_fin >= fecha_inicio),
-  check (trabajo_actual or fecha_fin is not null)
+  check (fecha_fin is null or fecha_fin >= fecha_inicio)
 );
 
 create table candidato_habilidades (
@@ -183,8 +180,6 @@ create table empresas (
   nit varchar(15) not null unique check (nit ~ '^[0-9]{6,12}-?[0-9]$'),
   sector_id smallint not null references sectores_economicos(id),
   descripcion varchar(2000),
-  correo_contacto citext check (correo_contacto ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
-  telefono_contacto varchar(20) check (telefono_contacto ~ '^\+?[0-9 ]{7,20}$'),
   sitio_web varchar(255),
   redes_sociales jsonb not null default '{}'::jsonb,
   direccion varchar(200),
@@ -206,7 +201,6 @@ create table vacantes (
   experiencia_minima_anios smallint not null default 0 check (experiencia_minima_anios between 0 and 40),
   salario_min numeric(12,2) check (salario_min >= 0),
   salario_max numeric(12,2) check (salario_max >= 0),
-  salario_a_convenir boolean not null default false,
   modalidad modalidad_laboral not null,
   ciudad_id integer references ciudades(id),
   direccion varchar(200),
@@ -220,12 +214,7 @@ create table vacantes (
   fecha_limite date not null,
   creado_en timestamptz not null default now(),
   actualizado_en timestamptz not null default now(),
-  busqueda tsvector generated always as (
-    setweight(to_tsvector('spanish', coalesce(cargo, '')), 'A') ||
-    setweight(to_tsvector('spanish', coalesce(descripcion, '')), 'B')
-  ) stored,
   check (salario_min is null or salario_max is null or salario_max >= salario_min),
-  check (salario_a_convenir or salario_min is not null),
   check (modalidad = 'remoto' or ciudad_id is not null),
   check (fecha_publicacion is null or fecha_limite >= fecha_publicacion::date),
   check (estado <> 'rechazada' or motivo_rechazo is not null)
@@ -382,7 +371,7 @@ create index ix_vacantes_empresa on vacantes (empresa_id, estado);
 create index ix_vacantes_ciudad on vacantes (ciudad_id);
 create index ix_vacantes_filtros on vacantes (modalidad, tipo_contrato_id, experiencia_minima_anios);
 create index ix_vacantes_salario on vacantes (salario_min, salario_max);
-create index ix_vacantes_busqueda on vacantes using gin (busqueda);
+create index ix_vacantes_busqueda on vacantes using gin (to_tsvector('spanish', cargo || ' ' || descripcion));
 create index ix_postulaciones_vacante on postulaciones (vacante_id, estado);
 create index ix_postulaciones_candidato on postulaciones (candidato_id, estado);
 create index ix_historial_postulacion on historial_estados_postulacion (postulacion_id, fecha);

@@ -152,8 +152,9 @@ Table candidatos {
   nombres varchar(80) [not null, note: 'Nombres del candidato']
   apellidos varchar(80) [not null, note: 'Apellidos del candidato']
   ciudad_id integer [note: 'Referencia a ciudades']
+  tipo_documento varchar(3) [not null, note: 'Tipo de documento: CC, TI, CE, PEP o PPT']
+  numero_documento varchar(15) [not null, note: 'Número de documento; único junto con el tipo']
   foto_url text [note: 'URL de la foto en el bucket imagenes']
-  titular_profesional varchar(120) [note: 'Frase corta que resume su perfil']
   descripcion_profesional varchar(2000) [note: 'Resumen profesional']
   salario_esperado numeric(12,2) [note: 'Aspiración salarial en COP']
   modalidades_preferidas modalidad_laboral[] [not null, default: `'{}'::modalidad_laboral[]`, note: 'Lista de modalidades que acepta (presencial, remoto, híbrido)']
@@ -166,6 +167,9 @@ Table candidatos {
   motivo_bloqueo varchar(255) [note: 'Por qué se bloquearon sus postulaciones']
   creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
   actualizado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de la última modificación (la actualiza un trigger)']
+  indexes {
+    (tipo_documento, numero_documento) [unique]
+  }
   Note: 'Perfil principal del candidato'
 }
 
@@ -173,12 +177,10 @@ Table formaciones_academicas {
   id uuid [pk, default: `gen_random_uuid()`, note: 'Identificador único']
   candidato_id uuid [not null, note: 'Referencia a candidatos']
   institucion varchar(150) [not null, note: 'Institución educativa']
-  programa varchar(150) [not null, note: 'Programa cursado']
   nivel nivel_educativo [not null, note: 'Nivel educativo (bachiller a doctorado)']
-  titulo varchar(150) [note: 'Título obtenido']
+  titulo varchar(150) [not null, note: 'Programa o título (por ejemplo Tecnólogo en ADSO)']
   fecha_inicio date [not null, note: 'Fecha de inicio']
   fecha_fin date [note: 'Fecha de finalización (no anterior al inicio)']
-  en_curso boolean [not null, default: `false`, note: 'Si todavía lo está cursando']
   Note: 'Estudios realizados o en curso del candidato'
 }
 
@@ -190,7 +192,6 @@ Table experiencias_laborales {
   funciones varchar(2000) [note: 'Funciones principales']
   fecha_inicio date [not null, note: 'Fecha de ingreso']
   fecha_fin date [note: 'Fecha de retiro']
-  trabajo_actual boolean [not null, default: `false`, note: 'Si sigue trabajando ahí']
   Note: 'Empleos anteriores y actual del candidato'
 }
 
@@ -252,8 +253,6 @@ Table empresas {
   nit varchar(15) [not null, unique, note: 'NIT único con dígito de verificación']
   sector_id smallint [not null, note: 'Referencia a sectores_economicos']
   descripcion varchar(2000) [note: 'Descripción']
-  correo_contacto citext [note: 'Correo de contacto público']
-  telefono_contacto varchar(20) [note: 'Teléfono de contacto']
   sitio_web varchar(255) [note: 'Página web']
   redes_sociales jsonb [not null, default: `'{}'::jsonb`, note: 'Enlaces a redes en JSON']
   direccion varchar(200) [note: 'Dirección de la sede']
@@ -276,7 +275,6 @@ Table vacantes {
   experiencia_minima_anios smallint [not null, default: `0`, note: 'Años de experiencia exigidos']
   salario_min numeric(12,2) [note: 'Salario mínimo ofrecido en COP']
   salario_max numeric(12,2) [note: 'Salario máximo (mayor o igual al mínimo)']
-  salario_a_convenir boolean [not null, default: `false`, note: 'Si el salario se acuerda en la entrevista']
   modalidad modalidad_laboral [not null, note: 'Presencial, remoto o híbrido']
   ciudad_id integer [note: 'Referencia a ciudades']
   direccion varchar(200) [note: 'Dirección del lugar de trabajo']
@@ -290,7 +288,6 @@ Table vacantes {
   fecha_limite date [not null, note: 'Último día para postularse']
   creado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de creación del registro']
   actualizado_en timestamptz [not null, default: `now()`, note: 'Fecha y hora de la última modificación (la actualiza un trigger)']
-  busqueda tsvector [note: 'Índice de texto completo en español (columna generada)']
   Note: 'Ofertas de empleo publicadas por las empresas'
 }
 

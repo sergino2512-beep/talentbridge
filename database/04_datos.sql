@@ -38,34 +38,34 @@ insert into usuarios (id, correo, rol, estado, telefono, acepta_tratamiento_dato
   ('00000000-0000-0000-0000-0000000000c3', 'valentina.castro@correo.com', 'candidato', 'activa', '3201234567', true),
   ('00000000-0000-0000-0000-0000000000c4', 'juan.perez@correo.com', 'candidato', 'pendiente_verificacion', '3009876543', true);
 
-insert into empresas (id, usuario_id, razon_social, nit, sector_id, descripcion, correo_contacto, telefono_contacto, sitio_web, direccion, ciudad_id, verificada, verificada_por, verificada_en) values
+insert into empresas (id, usuario_id, razon_social, nit, sector_id, descripcion, sitio_web, direccion, ciudad_id, verificada, verificada_por, verificada_en) values
   ('22222222-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000e1', 'Innova Software S.A.S.', '901234567-1', 1,
-   'Fábrica de software bogotana que desarrolla plataformas web para el sector financiero y retail.', 'talento@innovasoftware.co', '6015550101',
+   'Fábrica de software bogotana que desarrolla plataformas web para el sector financiero y retail.',
    'https://innovasoftware.co', 'Cra 7 # 71-21', 1, true, '00000000-0000-0000-0000-0000000000a1', now() - interval '60 days'),
   ('22222222-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000e2', 'Andina Logística S.A.S.', '900765432-8', 8,
-   'Operador logístico con centros de distribución en Medellín y Bogotá.', 'rrhh@andinalogistica.com', '6044440202',
+   'Operador logístico con centros de distribución en Medellín y Bogotá.',
    'https://andinalogistica.co', 'Cl 10 Sur # 50-30', 2, true, '00000000-0000-0000-0000-0000000000a1', now() - interval '40 days');
 
-insert into candidatos (id, usuario_id, nombres, apellidos, ciudad_id, titular_profesional, descripcion_profesional, salario_esperado, modalidades_preferidas, disponible) values
-  ('11111111-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', 'Laura', 'Martínez', 1,
-   'Tecnóloga en ADSO | Desarrolladora frontend', 'Aprendiz del SENA con proyectos en React, Node.js y PostgreSQL.', 2500000, '{hibrido,remoto}', true),
-  ('11111111-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000c2', 'Andrés', 'Rojas', 1,
-   'Desarrollador backend Java', 'Dos años construyendo APIs REST con Spring Boot.', 4000000, '{presencial,hibrido}', true),
-  ('11111111-0000-0000-0000-000000000003', '00000000-0000-0000-0000-0000000000c3', 'Valentina', 'Castro', 2,
-   'Analista de datos junior', 'Reportes en Power BI y consultas SQL para áreas comerciales.', 3000000, '{remoto}', true),
-  ('11111111-0000-0000-0000-000000000004', '00000000-0000-0000-0000-0000000000c4', 'Juan', 'Pérez', 6,
-   null, null, 1600000, '{}', true);
+insert into candidatos (id, usuario_id, nombres, apellidos, tipo_documento, numero_documento, ciudad_id, descripcion_profesional, salario_esperado, modalidades_preferidas, disponible) values
+  ('11111111-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', 'Laura', 'Martínez', 'CC', '1012345678', 1,
+   'Aprendiz del SENA con proyectos en React, Node.js y PostgreSQL.', 2500000, '{hibrido,remoto}', true),
+  ('11111111-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000c2', 'Andrés', 'Rojas', 'CC', '1023456789', 1,
+   'Dos años construyendo APIs REST con Spring Boot.', 4000000, '{presencial,hibrido}', true),
+  ('11111111-0000-0000-0000-000000000003', '00000000-0000-0000-0000-0000000000c3', 'Valentina', 'Castro', 'CC', '1034567890', 2,
+   'Reportes en Power BI y consultas SQL para áreas comerciales.', 3000000, '{remoto}', true),
+  ('11111111-0000-0000-0000-000000000004', '00000000-0000-0000-0000-0000000000c4', 'Juan', 'Pérez', 'TI', '1098765432', 6,
+   null, 1600000, '{}', true);
 
-insert into formaciones_academicas (candidato_id, institucion, programa, nivel, titulo, fecha_inicio, fecha_fin, en_curso) values
-  ('11111111-0000-0000-0000-000000000001', 'SENA', 'Análisis y Desarrollo de Software', 'tecnologo', null, '2025-03-10', null, true),
-  ('11111111-0000-0000-0000-000000000002', 'Universidad Distrital', 'Ingeniería de Sistemas', 'profesional', 'Ingeniero de Sistemas', '2018-02-01', '2023-06-30', false),
-  ('11111111-0000-0000-0000-000000000003', 'SENA', 'Gestión de la Información', 'tecnico', 'Técnico en Sistemas', '2022-01-15', '2022-12-15', false),
-  ('11111111-0000-0000-0000-000000000004', 'Colegio Distrital Soacha', 'Bachillerato académico', 'bachiller', 'Bachiller', '2019-01-20', '2024-11-30', false);
+insert into formaciones_academicas (candidato_id, institucion, titulo, nivel, fecha_inicio, fecha_fin) values
+  ('11111111-0000-0000-0000-000000000001', 'SENA', 'Tecnólogo en Análisis y Desarrollo de Software', 'tecnologo', '2025-03-10', null),
+  ('11111111-0000-0000-0000-000000000002', 'Universidad Distrital', 'Ingeniero de Sistemas', 'profesional', '2018-02-01', '2023-06-30'),
+  ('11111111-0000-0000-0000-000000000003', 'SENA', 'Técnico en Gestión de la Información', 'tecnico', '2022-01-15', '2022-12-15'),
+  ('11111111-0000-0000-0000-000000000004', 'Colegio Distrital Soacha', 'Bachiller académico', 'bachiller', '2019-01-20', '2024-11-30');
 
-insert into experiencias_laborales (candidato_id, empresa, cargo, funciones, fecha_inicio, fecha_fin, trabajo_actual) values
-  ('11111111-0000-0000-0000-000000000001', 'Tienda Online Moda', 'Practicante web', 'Maquetación de páginas en HTML y CSS', '2025-08-01', '2026-02-01', false),
-  ('11111111-0000-0000-0000-000000000002', 'Banco Andino', 'Desarrollador Java', 'APIs REST con Spring Boot y PostgreSQL', '2023-07-01', null, true),
-  ('11111111-0000-0000-0000-000000000003', 'Distribuidora Central', 'Auxiliar de datos', 'Informes en Excel y Power BI', '2023-02-01', '2025-01-31', false);
+insert into experiencias_laborales (candidato_id, empresa, cargo, funciones, fecha_inicio, fecha_fin) values
+  ('11111111-0000-0000-0000-000000000001', 'Tienda Online Moda', 'Practicante web', 'Maquetación de páginas en HTML y CSS', '2025-08-01', '2026-02-01'),
+  ('11111111-0000-0000-0000-000000000002', 'Banco Andino', 'Desarrollador Java', 'APIs REST con Spring Boot y PostgreSQL', '2023-07-01', null),
+  ('11111111-0000-0000-0000-000000000003', 'Distribuidora Central', 'Auxiliar de datos', 'Informes en Excel y Power BI', '2023-02-01', '2025-01-31');
 
 insert into candidato_habilidades (candidato_id, habilidad_id, nivel) values
   ('11111111-0000-0000-0000-000000000001', 1, 4), ('11111111-0000-0000-0000-000000000001', 2, 4),

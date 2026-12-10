@@ -13,8 +13,6 @@ export type EstadoPostulacion =
   | 'rechazado'
   | 'cancelada';
 
-export type EstadoCurso = 'sugerido' | 'inscrito' | 'en_curso' | 'completado' | 'abandonado';
-
 export const ESTADOS_FINALES: EstadoPostulacion[] = ['seleccionado', 'rechazado', 'cancelada'];
 
 export const TRANSICIONES_EMPRESA: Record<EstadoPostulacion, EstadoPostulacion[]> = {

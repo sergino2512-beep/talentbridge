@@ -31,7 +31,6 @@ export class CrearVacanteDto {
   @IsInt() @Min(0) @Max(40) experienciaMinima!: number;
   @IsOptional() @IsNumber() @Min(0) salarioMin?: number;
   @IsOptional() @IsNumber() @Min(0) salarioMax?: number;
-  @IsOptional() @IsBoolean() salarioAConvenir?: boolean;
   @IsIn(MODALIDADES) modalidad!: Modalidad;
   @IsOptional() @IsInt() ciudadId?: number;
   @IsOptional() @IsString() direccion?: string;

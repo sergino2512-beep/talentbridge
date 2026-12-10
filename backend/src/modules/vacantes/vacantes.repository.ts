@@ -15,7 +15,7 @@ export class VacantesRepository {
       params.push(valor);
       filtros.push(sql.replace('?', `$${params.length}`));
     };
-    if (f.q) agregar(`v.busqueda @@ websearch_to_tsquery('spanish', ?)`, f.q);
+    if (f.q) agregar(`to_tsvector('spanish', v.cargo || ' ' || v.descripcion) @@ websearch_to_tsquery('spanish', ?)`, f.q);
     if (f.ciudad) agregar('v.ciudad_id = ?', f.ciudad);
     if (f.modalidad) agregar('v.modalidad = ?', f.modalidad);
     if (f.contrato) agregar('v.tipo_contrato_id = ?', f.contrato);
@@ -63,11 +63,11 @@ export class VacantesRepository {
   crear(empresaId: string, d: CrearVacanteDto) {
     return this.db.transaccion(async cx => {
       const v = await this.db.uno<{ id: string }>(
-        `insert into vacantes (empresa_id, area_id, cargo, descripcion, experiencia_minima_anios, salario_min, salario_max, salario_a_convenir,
+        `insert into vacantes (empresa_id, area_id, cargo, descripcion, experiencia_minima_anios, salario_min, salario_max,
                                modalidad, ciudad_id, direccion, tipo_contrato_id, tipo_empleo_id, cupo_maximo_postulaciones, fecha_limite)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) returning id`,
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) returning id`,
         [empresaId, d.areaId ?? null, d.cargo, d.descripcion, d.experienciaMinima, d.salarioMin ?? null, d.salarioMax ?? null,
-          d.salarioAConvenir ?? false, d.modalidad, d.ciudadId ?? null, d.direccion ?? null, d.tipoContratoId, d.tipoEmpleoId ?? null,
+          d.modalidad, d.ciudadId ?? null, d.direccion ?? null, d.tipoContratoId, d.tipoEmpleoId ?? null,
           d.cupoMaximo ?? null, d.fechaLimite],
         cx,
       );

@@ -24,9 +24,6 @@ export class VacantesService {
     if (dto.modalidad !== 'remoto' && !dto.ciudadId) {
       throw new BadRequestException('La ciudad es obligatoria si la vacante no es remota');
     }
-    if (!dto.salarioAConvenir && dto.salarioMin === undefined) {
-      throw new BadRequestException('Indica el salario o marca "a convenir"');
-    }
     return this.repo.crear(usuario.perfilId!, dto);
   }
 

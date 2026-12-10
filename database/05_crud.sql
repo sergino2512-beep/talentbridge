@@ -36,14 +36,14 @@ where id = '33333333-0000-0000-0000-000000000006'
   and exists (select 1 from postulaciones where vacante_id = '33333333-0000-0000-0000-000000000006');
 
 update candidatos
-set titular_profesional = 'Auxiliar logístico', descripcion_profesional = 'Experiencia en atención al cliente y manejo de inventarios.'
+set descripcion_profesional = 'Experiencia en atención al cliente y manejo de inventarios.'
 where id = '11111111-0000-0000-0000-000000000004';
 
 insert into candidato_habilidades (candidato_id, habilidad_id, nivel)
 values ('11111111-0000-0000-0000-000000000004', 18, 2)
 on conflict (candidato_id, habilidad_id) do update set nivel = excluded.nivel;
 
-select c.nombres, c.apellidos, c.titular_profesional, string_agg(h.nombre || ' (' || ch.nivel || ')', ', ') as habilidades
+select c.nombres, c.apellidos, c.tipo_documento, c.numero_documento, string_agg(h.nombre || ' (' || ch.nivel || ')', ', ') as habilidades
 from candidatos c
 join candidato_habilidades ch on ch.candidato_id = c.id
 join habilidades h on h.id = ch.habilidad_id
