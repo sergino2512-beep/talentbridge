@@ -5,12 +5,12 @@ WORKDIR /app
 FROM base AS build
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY packages/shared/package.json packages/shared/
-COPY apps/api/package.json apps/api/
+COPY backend/package.json backend/
 RUN pnpm install --frozen-lockfile
 COPY packages/shared packages/shared
-COPY apps/api apps/api
+COPY backend backend
 RUN pnpm --filter @talentbridge/shared build && pnpm --filter @talentbridge/api build
-RUN pnpm deploy --filter @talentbridge/api --prod /out && cp -r apps/api/dist /out/dist
+RUN pnpm deploy --filter @talentbridge/api --prod /out && cp -r backend/dist /out/dist
 
 FROM node:24-alpine
 ENV NODE_ENV=production

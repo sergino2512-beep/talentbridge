@@ -18,7 +18,7 @@ Proyecto formativo ADSO · SENA (ficha 3410706) · Equipo: Sara Gonzales, Karol 
 
 ```
 talentbridge/
-├── apps/api/            API REST en NestJS (capas Controller → Service → Repository)
+├── backend/             API REST en NestJS (capas Controller → Service → Repository)
 ├── packages/shared/     Tipos y reglas compartidas (estados, transiciones)
 ├── database/            Scripts PostgreSQL numerados, modelo DBML
 ├── frontend-html/       Prototipo HTML: login, dashboard y módulo de vacantes y postulaciones
@@ -50,13 +50,13 @@ Requisitos: Node.js 24 y pnpm 9.
 ```bash
 pnpm install
 pnpm --filter @talentbridge/shared build
-cp apps/api/.env.example apps/api/.env
+cp backend/.env.example backend/.env
 pnpm dev:api
 ```
 
 - Documentación interactiva (Swagger): `http://localhost:3000/api/docs`
 - Pruebas unitarias: `pnpm test`
-- Prueba de humo de punta a punta: `bash apps/api/test/humo.sh`
+- Prueba de humo de punta a punta: `bash backend/test/humo.sh`
 
 Variables de entorno:
 

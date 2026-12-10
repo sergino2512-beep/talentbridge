@@ -43,6 +43,6 @@ jobs:
           for f in 00_auth_local 01_esquema 04_datos; do
             psql -h localhost -U postgres -d talentbridge -v ON_ERROR_STOP=1 -q -f database/$f.sql > /dev/null
           done
-          node apps/api/dist/main.js &
+          node backend/dist/main.js &
           sleep 5
-          API=http://localhost:3000/api/v1 bash apps/api/test/humo.sh
+          API=http://localhost:3000/api/v1 bash backend/test/humo.sh
