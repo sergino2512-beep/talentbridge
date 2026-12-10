@@ -2,8 +2,8 @@ import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from 
 import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { EstadoPostulacion } from '@talentbridge/shared';
-import { Roles, UsuarioActual, UsuarioSesion } from '../../common/sesion';
-import { PostulacionesService } from './postulaciones.service';
+import { Roles, UsuarioActual, UsuarioSesion } from '../common/sesion';
+import { PostulacionesService } from '../services/postulaciones.service';
 
 export class CambiarEstadoPostulacionDto {
   @IsIn(['en_revision', 'preseleccionado', 'entrevista', 'seleccionado', 'rechazado'])

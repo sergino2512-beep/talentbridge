@@ -1,9 +1,8 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ESTADOS_FINALES, EstadoPostulacion, TRANSICIONES_EMPRESA } from '@talentbridge/shared';
-import { DatabaseService } from '../../database/database.service';
-import { UsuarioSesion } from '../../common/sesion';
-import { PostulacionesRepository } from './postulaciones.repository';
+import { UsuarioSesion } from '../common/sesion';
+import { PostulacionesRepository } from '../repositories/postulaciones.repository';
 
 export const EVENTO_POSTULACION_CREADA = 'postulacion.creada';
 export const EVENTO_ESTADO_CAMBIADO = 'postulacion.estado_cambiado';
@@ -21,7 +20,6 @@ export interface EventoEstado {
 export class PostulacionesService {
   constructor(
     private readonly repo: PostulacionesRepository,
-    private readonly db: DatabaseService,
     private readonly eventos: EventEmitter2,
   ) {}
 
@@ -52,7 +50,7 @@ export class PostulacionesService {
 
     const penaliza = ['preseleccionado', 'entrevista'].includes(p.estado);
     const dias = penaliza ? await this.repo.diasBloqueo() : 0;
-    await this.db.transaccion(async cx => {
+    await this.repo.transaccion(async cx => {
       await this.repo.cambiarEstado(id, p.estado, 'cancelada', usuario.id, 'Cancelada por el candidato', cx);
       if (penaliza) await this.repo.bloquearCandidato(p.candidatoId, dias, cx);
     });
@@ -73,7 +71,7 @@ export class PostulacionesService {
     }
     if (nuevo === 'rechazado' && !observacion) throw new BadRequestException('Indica el motivo del rechazo');
 
-    const canceladas = await this.db.transaccion(async cx => {
+    const canceladas = await this.repo.transaccion(async cx => {
       await this.repo.cambiarEstado(id, p.estado, nuevo, usuario.id, observacion ?? null, cx);
       return nuevo === 'seleccionado' ? this.repo.cancelarOtrasActivas(p.candidatoId, id, usuario.id, cx) : [];
     });

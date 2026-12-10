@@ -1,8 +1,7 @@
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { DatabaseService } from '../../database/database.service';
-import { UsuarioSesion } from '../../common/sesion';
-import { PostulacionesRepository } from './postulaciones.repository';
+import { UsuarioSesion } from '../common/sesion';
+import { PostulacionesRepository } from '../repositories/postulaciones.repository';
 import { EVENTO_ESTADO_CAMBIADO, PostulacionesService } from './postulaciones.service';
 
 const empresa: UsuarioSesion = { id: 'u-emp', correo: 'e@x.co', rol: 'empresa', perfilId: 'emp-1' };
@@ -27,10 +26,10 @@ describe('PostulacionesService', () => {
       candidato: jest.fn().mockResolvedValue({ bloqueado_postulaciones_hasta: null }),
       vacanteParaPostular: jest.fn(),
       crear: jest.fn(),
+      transaccion: (fn: (cx: unknown) => unknown) => fn({}),
     } as unknown as jest.Mocked<PostulacionesRepository>;
-    const db = { transaccion: (fn: (cx: unknown) => unknown) => fn({}) } as unknown as DatabaseService;
     eventos = { emit: jest.fn() };
-    servicio = new PostulacionesService(repo, db, eventos as unknown as EventEmitter2);
+    servicio = new PostulacionesService(repo, eventos as unknown as EventEmitter2);
   });
 
   it('rechaza transiciones que se saltan etapas', async () => {

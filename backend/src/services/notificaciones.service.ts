@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { EVENTO_ESTADO_CAMBIADO, EVENTO_POSTULACION_CREADA, EventoEstado } from '../postulaciones/postulaciones.service';
-import { NotificacionesRepository } from './notificaciones.repository';
+import { EVENTO_ESTADO_CAMBIADO, EVENTO_POSTULACION_CREADA, EventoEstado } from './postulaciones.service';
+import { NotificacionesRepository } from '../repositories/notificaciones.repository';
 
 const TIPOS: Record<string, [string, string]> = {
   en_revision: ['cambio_estado', 'Tu postulación está en revisión'],

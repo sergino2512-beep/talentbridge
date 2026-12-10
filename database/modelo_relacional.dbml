@@ -574,23 +574,23 @@ TableGroup proceso {
   historial_entrevistas
 }
 
-TableGroup comunicacin {
+TableGroup comunicacion {
   conversaciones
   mensajes
   notificaciones
   preferencias_notificacion
 }
 
-TableGroup interaccin {
+TableGroup interaccion {
   favoritos
 }
 
-TableGroup moderacin {
+TableGroup moderacion {
   reportes
   solicitudes_eliminacion
 }
 
-TableGroup catlogo {
+TableGroup catalogo {
   departamentos
   ciudades
   sectores_economicos

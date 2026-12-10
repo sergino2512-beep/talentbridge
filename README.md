@@ -18,9 +18,17 @@ Proyecto formativo ADSO · SENA (ficha 3410706) · Equipo: Sara Gonzales, Karol 
 
 ```
 talentbridge/
-├── backend/             API REST en NestJS (capas Controller → Service → Repository)
+├── backend/             API REST en NestJS, una carpeta por capa
+│   └── src/
+│       ├── controllers/     capa de presentación
+│       ├── services/        capa de negocio
+│       ├── repositories/    capa de persistencia
+│       ├── dto/             validación de datos de entrada
+│       ├── modules/         une las tres capas de cada módulo
+│       ├── common/          guards, sesión y filtro de errores
+│       └── database/        conexión a PostgreSQL
 ├── packages/shared/     Tipos y reglas compartidas (estados, transiciones)
-├── database/            Scripts PostgreSQL numerados, modelo DBML
+├── database/            Scripts PostgreSQL numerados, modelo relacional (DBML y draw.io)
 ├── frontend-html/       Prototipo HTML: login, dashboard y módulo de vacantes y postulaciones
 ├── docs/                Diagramas C4 (draw.io) y backlog para Jira
 └── .github/workflows/   Integración continua

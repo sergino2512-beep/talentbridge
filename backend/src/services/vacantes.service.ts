@@ -1,7 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { UsuarioSesion } from '../../common/sesion';
-import { BuscarVacantesDto, CambiarEstadoVacanteDto, CrearVacanteDto } from './dto/vacantes.dto';
-import { VacantesRepository } from './vacantes.repository';
+import { UsuarioSesion } from '../common/sesion';
+import { BuscarVacantesDto, CambiarEstadoVacanteDto, CrearVacanteDto } from '../dto/vacantes.dto';
+import { VacantesRepository } from '../repositories/vacantes.repository';
 
 @Injectable()
 export class VacantesService {

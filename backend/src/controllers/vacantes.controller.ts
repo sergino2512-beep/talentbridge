@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { Publico, Roles, UsuarioActual, UsuarioSesion } from '../../common/sesion';
-import { BuscarVacantesDto, CambiarEstadoVacanteDto, CrearVacanteDto } from './dto/vacantes.dto';
-import { VacantesService } from './vacantes.service';
+import { Publico, Roles, UsuarioActual, UsuarioSesion } from '../common/sesion';
+import { BuscarVacantesDto, CambiarEstadoVacanteDto, CrearVacanteDto } from '../dto/vacantes.dto';
+import { VacantesService } from '../services/vacantes.service';
 
 @ApiTags('Vacantes')
 @ApiBearerAuth()

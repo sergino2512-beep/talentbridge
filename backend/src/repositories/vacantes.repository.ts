@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { DatabaseService } from '../../database/database.service';
-import { BuscarVacantesDto, CrearVacanteDto } from './dto/vacantes.dto';
+import { DatabaseService } from '../database/database.service';
+import { BuscarVacantesDto, CrearVacanteDto } from '../dto/vacantes.dto';
 
 const POR_PAGINA = 20;
 

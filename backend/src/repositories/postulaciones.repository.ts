@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EstadoPostulacion } from '@talentbridge/shared';
-import { DatabaseService, Ejecutor } from '../../database/database.service';
+import { DatabaseService, Ejecutor } from '../database/database.service';
 
 export interface PostulacionBase {
   id: string;
@@ -16,6 +16,10 @@ export interface PostulacionBase {
 @Injectable()
 export class PostulacionesRepository {
   constructor(private readonly db: DatabaseService) {}
+
+  transaccion<T>(trabajo: (ejecutor: Ejecutor) => Promise<T>) {
+    return this.db.transaccion(trabajo);
+  }
 
   candidato(id: string) {
     return this.db.uno<{ bloqueado_postulaciones_hasta: Date | null }>(

@@ -1,7 +1,7 @@
 import { Controller, Get, Param, ParseBoolPipe, ParseUUIDPipe, Patch, Query, DefaultValuePipe } from '@nestjs/common';
 import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { UsuarioActual, UsuarioSesion } from '../../common/sesion';
-import { NotificacionesService } from './notificaciones.service';
+import { UsuarioActual, UsuarioSesion } from '../common/sesion';
+import { NotificacionesService } from '../services/notificaciones.service';
 
 @ApiTags('Notificaciones')
 @ApiBearerAuth()
