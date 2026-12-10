@@ -1,0 +1,56 @@
+TALENTBRIDGE - ENTREGAS DEL PROYECTO
+Proyecto formativo ADSO - SENA Fontibón - Ficha 3410706
+Equipo: Sara Gonzales, Karol Aristizabal, Alejandro Pérez
+
+Empieza por aquí:
+  00_Evidencias_de_las_entregas.pdf        Evidencias de las 5 entregas en el orden de la sustentación (capturas, resultados SQL, diagramas)
+  00_Guion_de_la_sustentacion.pdf          Guion de 10 minutos por bloques, presentado con el documento de evidencias
+  00_Documento_del_proyecto.pdf            Documento técnico completo (metodología, backlog, base de datos, arquitectura, prototipo, repositorio)
+  00_Como_reproducir_y_correr_las_entregas.pdf   Paso a paso para abrir y poner a correr cada entrega
+
+------------------------------------------------------------
+01_Historias_de_usuario_y_metodologia
+  backlog_jira.csv          57 historias de usuario en 8 épicas (155 puntos), con criterios de aceptación, prioridad, puntos y sprint.
+                            Ya importado en Jira: espacio TalentBridge Scrum (clave TB), con sprints y tablero.
+  Metodología Scrum + Kanban: sección 2 del Documento del proyecto.
+
+02_Base_de_datos_PostgreSQL
+  Modelo_Relacional_TalentBridge.pdf / .png   Modelo relacional: 34 tablas, 49 relaciones, PK, FK y cardinalidades.
+  modelo_relacional.drawio  El mismo modelo editable (app.diagrams.net > Abrir diagrama existente).
+  modelo_relacional.dbml    El mismo modelo en texto para dbdiagram.io.
+                            Los tres se generaron desde la base de datos: coinciden tabla por tabla con PostgreSQL.
+  diccionario_datos.xlsx    Diccionario de datos: tablas, 213 columnas (sin redundancia), restricciones, tipos ENUM, cardinalidades y relaciones N a M.
+  scripts/                  Ejecutar en orden en pgAdmin (Query Tool > Open File > F5):
+     00_auth_local.sql      Solo en PostgreSQL local o pgAdmin (en Supabase no se ejecuta)
+     01_esquema.sql         34 tablas, vistas, funciones y triggers
+     04_datos.sql           Inserciones de prueba
+     07_comentarios.sql     Diccionario guardado dentro del motor
+     05_crud.sql            CRUD sobre vacantes: insert, select, update, delete
+     06_consultas.sql       10 consultas multitabla, cada una con su enunciado
+     03_supabase.sql        Solo en Supabase (tareas programadas)
+  Comprobar: select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE';  -> 34
+
+03_Prototipo_Figma_y_HTML
+  Abrir_prototipo_en_Figma  Pantallas: Login, Dashboard, Buscar vacantes, Detalle de vacante, Mis postulaciones
+  Abrir_HTML_publicado      Las mismas pantallas funcionando en línea
+  codigo_html/              Código HTML, CSS y JavaScript. Abrir login.html
+                            Usuario: candidato@talentbridge.com  Clave: Talent123*
+
+04_Arquitectura
+  Diagramas_C4_TalentBridge.pdf   Los 3 diagramas C4 para verlos sin instalar nada (también en PNG).
+  arquitectura_c4.drawio    Diagramas C4 de contexto, contenedores y componentes (3 páginas editables).
+                            Abrir en app.diagrams.net > Archivo > Abrir desde > Dispositivo.
+  Patrón y tecnologías: sección 5 del Documento del proyecto.
+
+05_Backend_y_repositorio
+  Abrir_repositorio_GitHub  https://github.com/sergino2512-beep/talentbridge (ramas main y develop)
+  backend/                  El backend: API REST en NestJS, una carpeta por capa:
+                              src/controllers (presentación), src/services (negocio), src/repositories (persistencia)
+  talentbridge_codigo_fuente.zip   Copia completa del repositorio
+
+------------------------------------------------------------
+ENLACES
+  Repositorio:  https://github.com/sergino2512-beep/talentbridge
+  HTML:         https://sergino2512-beep.github.io/talentbridge/login.html
+  Jira:         https://alejo2912.atlassian.net (espacio TalentBridge Scrum, clave TB)
+  Figma:        https://www.figma.com/design/Pgmiq3NpcUuc0chptTszDm/TalentBridge-%E2%80%93-Prototipo

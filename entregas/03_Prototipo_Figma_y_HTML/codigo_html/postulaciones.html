@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis postulaciones · TalentBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script src="js/datos.js"></script>
+  <script src="js/app.js"></script>
+  <script>UI.proteger();</script>
+</head>
+<body>
+  <div class="app">
+    <aside class="lateral" id="lateral"></aside>
+    <div class="principal">
+      <header class="superior" id="superior"></header>
+      <main class="contenido">
+        <div class="encabezado">
+          <div>
+            <div class="migas">Vacantes y postulaciones</div>
+            <h1>Mis postulaciones</h1>
+            <p>Sigue cada proceso por etapas, desde que la empresa recibe tu hoja de vida hasta el resultado.</p>
+          </div>
+          <a class="btn btn-primario" href="vacantes.html">Buscar más vacantes</a>
+        </div>
+        <div class="tablero" id="tablero" aria-label="Tablero de postulaciones"></div>
+      </main>
+    </div>
+  </div>
+
+  <div class="panel-fondo" id="panel-fondo"></div>
+  <aside class="panel" id="panel" aria-labelledby="panel-titulo" aria-hidden="true"></aside>
+  <div class="panel-pie" id="panel-pie"></div>
+
+  <script>
+    UI.layout("postulaciones.html");
+    const { estado } = TB;
+    let actual = null;
+
+    const columnas = [
+      ["recibida", "Recibida"],
+      ["en_revision", "En revisión"],
+      ["preseleccionado", "Preseleccionado"],
+      ["entrevista", "Entrevista"],
+      ["resultado", "Resultado"]
+    ];
+    const columnaDe = p => ["seleccionado", "rechazado", "cancelada"].includes(p.estado) ? "resultado" : p.estado;
+    const claseFinal = p => ({ seleccionado: "final-ok", rechazado: "final-no", cancelada: "cancelada" })[p.estado] || "";
+    const sinRespuesta = p => p.estado === "recibida" && p.dias > 15;
+
+    const pintar = () => {
+      UI.$("#tablero").innerHTML = columnas.map(([clave, titulo]) => {
+        const items = estado.postulaciones.filter(p => columnaDe(p) === clave);
+        return `<section class="columna-k" aria-label="${titulo}">
+          <h3>${titulo} <span>${items.length}</span></h3>
+          ${items.map(p => {
+            const v = TB.vacante(p.vacante);
+            const e = TB.empresa(v.empresa);
+            return `<article class="tarjeta-k ${claseFinal(p)}" data-id="${p.id}" tabindex="0">
+              <b>${UI.esc(v.cargo)}</b><small>${UI.esc(e.nombre)}</small>
+              <div class="pie-k"><span>${TB.modalidades[v.modalidad]}</span><span>${TB.hace(p.dias)}</span></div>
+              ${sinRespuesta(p) ? '<span class="chip chip-rojo" style="margin-top:8px">Sin respuesta +15 días</span>' : ""}
+              ${["seleccionado", "rechazado", "cancelada"].includes(p.estado) ? `<span class="chip ${p.estado === "seleccionado" ? "chip-verde" : p.estado === "rechazado" ? "chip-rojo" : ""}" style="margin-top:8px">${TB.etiquetas[p.estado]}</span>` : ""}
+            </article>`;
+          }).join("") || '<p class="vacio" style="padding:20px 4px;font-size:13px">Sin postulaciones</p>'}
+        </section>`;
+      }).join("");
+    };
+
+    const abrir = id => {
+      const p = estado.postulaciones.find(x => x.id === id);
+      if (!p) return;
+      actual = id;
+      const v = TB.vacante(p.vacante);
+      const e = TB.empresa(v.empresa);
+      const final = ["seleccionado", "rechazado", "cancelada"].includes(p.estado);
+
+      UI.$("#panel").innerHTML = `
+        <div class="panel-cab">
+          ${UI.logo(e)}
+          <div><h2 id="panel-titulo">${UI.esc(v.cargo)}</h2><div class="empresa">${UI.esc(e.nombre)} · <span class="chip chip-azul">${TB.etiquetas[p.estado]}</span></div></div>
+          <button class="btn-icono cerrar" id="cerrar-panel" aria-label="Cerrar detalle">✕</button>
+        </div>
+        <div class="panel-cuerpo">
+          ${p.estado === "entrevista" ? `<section><h3>Entrevista</h3><div class="datos-grid"><div class="dato"><small>Modalidad</small><b>Virtual · 45 min</b></div><div class="dato"><small>Estado</small><b>Confirmada</b></div></div></section>` : ""}
+          <section>
+            <h3>Historial del proceso</h3>
+            <ol class="linea-tiempo">${p.historial.slice().reverse().map(([est, d, obs]) => `<li><b>${TB.etiquetas[est]}</b><small>${TB.hace(d)}${obs ? " · " + UI.esc(obs) : ""}</small></li>`).join("")}</ol>
+          </section>
+          <section>
+            <h3>Datos de la vacante</h3>
+            <div class="datos-grid">
+              <div class="dato"><small>Salario</small><b>${TB.salario(v)}</b></div>
+              <div class="dato"><small>Ubicación</small><b>${v.ciudad || "Remoto"} · ${TB.modalidades[v.modalidad]}</b></div>
+              <div class="dato"><small>Contrato</small><b>${v.contrato}</b></div>
+              <div class="dato"><small>Postulado</small><b>${TB.hace(p.dias)}</b></div>
+            </div>
+          </section>
+        </div>`;
+
+      const botones = [];
+      if (!final) botones.push(`<button class="btn btn-peligro" id="cancelar">Cancelar postulación</button>`);
+      UI.$("#panel-pie").innerHTML = botones.join("") || `<a class="btn btn-secundario" href="vacantes.html?id=${v.id}">Ver vacante</a>`;
+
+      UI.$("#panel").classList.add("abierto");
+      UI.$("#panel").setAttribute("aria-hidden", "false");
+      UI.$("#panel-fondo").classList.add("abierto");
+      UI.$("#cerrar-panel").addEventListener("click", cerrar);
+      UI.$("#cerrar-panel").focus();
+
+      const bc = UI.$("#cancelar");
+      if (bc) bc.addEventListener("click", () => {
+        const penaliza = ["preseleccionado", "entrevista"].includes(p.estado);
+        const hasta = new Date(Date.now() + 30 * 864e5).toLocaleDateString("es-CO");
+        UI.confirmar("¿Cancelar esta postulación?", penaliza
+          ? `Estás en la etapa ${TB.etiquetas[p.estado]}. Si cancelas no podrás postularte a ninguna vacante hasta el ${hasta}.`
+          : "Puedes cancelar sin penalización porque la empresa aún no avanza tu proceso.", () => {
+          TB.cancelar(p.id);
+          UI.toast(penaliza ? `Postulación cancelada. Podrás postularte de nuevo el ${hasta}.` : "Postulación cancelada.");
+          UI.layout("postulaciones.html");
+          pintar();
+          abrir(p.id);
+        }, "Sí, cancelar");
+      });
+
+      pintar();
+    };
+
+    const cerrar = () => {
+      actual = null;
+      UI.$("#panel").classList.remove("abierto");
+      UI.$("#panel").setAttribute("aria-hidden", "true");
+      UI.$("#panel-fondo").classList.remove("abierto");
+    };
+
+    UI.$("#panel-fondo").addEventListener("click", cerrar);
+    document.addEventListener("tb:escape", () => { if (actual) cerrar(); });
+    UI.$("#tablero").addEventListener("click", e => {
+      const t = e.target.closest(".tarjeta-k");
+      if (t) abrir(t.dataset.id);
+    });
+    UI.$("#tablero").addEventListener("keydown", e => {
+      if (e.key === "Enter" && e.target.classList.contains("tarjeta-k")) abrir(e.target.dataset.id);
+    });
+
+    pintar();
+  </script>
+</body>
+</html>

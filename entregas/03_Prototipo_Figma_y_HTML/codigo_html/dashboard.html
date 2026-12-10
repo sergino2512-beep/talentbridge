@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio · TalentBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script src="js/datos.js"></script>
+  <script src="js/app.js"></script>
+  <script>UI.proteger();</script>
+</head>
+<body>
+  <div class="app">
+    <aside class="lateral" id="lateral"></aside>
+    <div class="principal">
+      <header class="superior" id="superior"></header>
+      <main class="contenido">
+        <div class="encabezado">
+          <div>
+            <h1 id="saludo">Hola</h1>
+            <p>Así va tu búsqueda de empleo esta semana.</p>
+          </div>
+          <a class="btn btn-primario" href="vacantes.html">Buscar vacantes</a>
+        </div>
+
+        <section class="grid-kpi" aria-label="Indicadores" id="kpis"></section>
+
+        <div class="grid-dash">
+          <div class="columna">
+            <section class="tarjeta" aria-labelledby="t-etapas">
+              <h2 id="t-etapas">Mis postulaciones <a href="postulaciones.html">Ver tablero</a></h2>
+              <div class="etapas" id="etapas"></div>
+            </section>
+
+            <section class="tarjeta" aria-labelledby="t-recomendadas">
+              <h2 id="t-recomendadas">Vacantes recientes <a href="vacantes.html">Ver todas</a></h2>
+              <ul class="lista" id="recomendadas"></ul>
+            </section>
+          </div>
+
+          <div class="columna">
+            <section class="tarjeta" aria-labelledby="t-favoritas">
+              <h2 id="t-favoritas">Vacantes guardadas <a href="vacantes.html">Buscar</a></h2>
+              <ul class="lista" id="favoritas"></ul>
+            </section>
+
+            <section class="tarjeta" aria-labelledby="t-entrevistas">
+              <h2 id="t-entrevistas">Próxima entrevista</h2>
+              <div id="entrevista"></div>
+            </section>
+
+            <section class="tarjeta" id="notificaciones" aria-labelledby="t-notif">
+              <h2 id="t-notif">Notificaciones <button class="btn btn-texto btn-sm" id="marcar-leidas">Marcar como leídas</button></h2>
+              <div id="lista-notif"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    UI.layout("dashboard.html");
+    const { estado } = TB;
+    const u = estado.usuario;
+    const hora = new Date().getHours();
+    UI.$("#saludo").textContent = `${hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches"}, ${u.nombre.split(" ")[0]}`;
+
+    const activas = estado.postulaciones.filter(p => !["seleccionado", "rechazado", "cancelada"].includes(p.estado));
+    const kpis = [
+      ["Postulaciones activas", activas.length, `${estado.postulaciones.length} en total`, ""],
+      ["Entrevistas", estado.postulaciones.filter(p => p.estado === "entrevista").length, "1 esta semana", "sube"],
+      ["Vacantes guardadas", estado.favoritos.length, "en tus favoritos", ""],
+      ["Vacantes disponibles", TB.vacantes.length, "para buscar", ""]
+    ];
+    UI.$("#kpis").innerHTML = kpis.map(([e, v, d, c]) => `
+      <article class="kpi"><div class="etiqueta">${e}</div><div class="valor">${v}</div><div class="detalle ${c}">${d}</div></article>`).join("");
+
+
+    const etapas = ["recibida", "en_revision", "preseleccionado", "entrevista"];
+    const finales = estado.postulaciones.filter(p => ["seleccionado", "rechazado"].includes(p.estado)).length;
+    UI.$("#etapas").innerHTML = etapas.map(e => {
+      const n = estado.postulaciones.filter(p => p.estado === e).length;
+      return `<div class="etapa ${n ? "activa" : ""}"><strong>${n}</strong><span>${TB.etiquetas[e]}</span></div>`;
+    }).join("") + `<div class="etapa"><strong>${finales}</strong><span>Con resultado</span></div>`;
+
+    const postuladas = estado.postulaciones.filter(p => p.estado !== "cancelada").map(p => p.vacante);
+    UI.$("#recomendadas").innerHTML = TB.vacantes
+      .filter(v => !postuladas.includes(v.id))
+      .sort((a, b) => a.publicada - b.publicada)
+      .slice(0, 4)
+      .map(v => {
+        const e = TB.empresa(v.empresa);
+        return `<li><a class="fila" href="vacantes.html?id=${v.id}" style="color:inherit;text-decoration:none">
+          ${UI.logo(e)}
+          <span class="info"><b>${UI.esc(v.cargo)}</b><small>${UI.esc(e.nombre)} · ${v.ciudad || "Remoto"} · ${TB.salario(v)}</small></span>
+          <span class="match"><small>${TB.hace(v.publicada)}</small></span>
+        </a></li>`;
+      }).join("") || `<li class="vacio">Ya te postulaste a todas las vacantes disponibles.</li>`;
+
+    UI.$("#favoritas").innerHTML = estado.favoritos.map(TB.vacante).filter(Boolean).map(v => {
+      const e = TB.empresa(v.empresa);
+      return `<li><a class="fila" href="vacantes.html?id=${v.id}" style="color:inherit;text-decoration:none">
+        ${UI.logo(e)}
+        <span class="info"><b>${UI.esc(v.cargo)}</b><small>${UI.esc(e.nombre)} · cierra en ${v.cierra} días</small></span>
+      </a></li>`;
+    }).join("") || `<li class="vacio">Aún no guardas vacantes. Usa la ★ en la búsqueda.</li>`;
+
+    const fecha = new Date();
+    fecha.setDate(fecha.getDate() + 3);
+    const ent = estado.postulaciones.find(p => p.estado === "entrevista");
+    UI.$("#entrevista").innerHTML = ent ? `
+      <div class="entrevista">
+        <div class="fecha-caja"><b>${fecha.getDate()}</b><span>${fecha.toLocaleDateString("es-CO", { month: "short" })}</span></div>
+        <div><b>${UI.esc(TB.vacante(ent.vacante).cargo)}</b><br><small>${UI.esc(TB.empresa(TB.vacante(ent.vacante).empresa).nombre)} · 10:00 a. m. · Virtual (45 min)</small></div>
+      </div>
+      <a class="btn btn-secundario btn-bloque btn-sm" style="margin-top:14px" href="https://meet.google.com" target="_blank" rel="noopener">Abrir enlace de la reunión</a>` : `<p class="vacio">No tienes entrevistas programadas.</p>`;
+
+    const pintarNotificaciones = () => {
+      UI.$("#lista-notif").innerHTML = estado.notificaciones.slice(0, 5).map(n => `
+        <div class="notificacion ${n.leida ? "leida" : ""}"><span class="bola" aria-hidden="true"></span><div><b>${UI.esc(n.titulo)}</b><small>${UI.esc(n.texto)} · ${n.hace}</small></div></div>`).join("");
+    };
+    pintarNotificaciones();
+    UI.$("#marcar-leidas").addEventListener("click", () => {
+      estado.notificaciones.forEach(n => n.leida = true);
+      TB.persistir();
+      pintarNotificaciones();
+      UI.layout("dashboard.html");
+      UI.toast("Notificaciones marcadas como leídas");
+    });
+  </script>
+</body>
+</html>

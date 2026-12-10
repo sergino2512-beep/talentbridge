@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buscar vacantes · TalentBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script src="js/datos.js"></script>
+  <script src="js/app.js"></script>
+  <script>UI.proteger();</script>
+</head>
+<body>
+  <div class="app">
+    <aside class="lateral" id="lateral"></aside>
+    <div class="principal">
+      <header class="superior" id="superior"></header>
+      <main class="contenido">
+        <div class="encabezado">
+          <div>
+            <div class="migas">Vacantes y postulaciones</div>
+            <h1>Buscar vacantes</h1>
+            <p>Filtra por modalidad, ciudad, contrato, salario y experiencia.</p>
+          </div>
+        </div>
+
+        <div class="diseno-busqueda">
+          <aside class="tarjeta filtros" aria-label="Filtros">
+            <form id="filtros">
+              <div class="campo">
+                <label for="q">Palabra clave</label>
+                <input class="control" id="q" name="q" type="search" placeholder="Cargo, empresa o habilidad">
+              </div>
+              <fieldset>
+                <legend>Modalidad</legend>
+                <label class="opcion"><input type="checkbox" name="modalidad" value="presencial"> Presencial</label>
+                <label class="opcion"><input type="checkbox" name="modalidad" value="hibrido"> Híbrido</label>
+                <label class="opcion"><input type="checkbox" name="modalidad" value="remoto"> Remoto</label>
+              </fieldset>
+              <div class="campo">
+                <label for="ciudad">Ciudad</label>
+                <select class="control" id="ciudad" name="ciudad">
+                  <option value="">Todas</option>
+                  <option>Bogotá</option>
+                  <option>Medellín</option>
+                  <option value="Remoto">Solo remoto</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label for="contrato">Tipo de contrato</label>
+                <select class="control" id="contrato" name="contrato">
+                  <option value="">Todos</option>
+                  <option>Término indefinido</option>
+                  <option>Término fijo</option>
+                  <option>Contrato de aprendizaje</option>
+                  <option>Prestación de servicios</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label for="salario">Salario mínimo: <span id="salario-valor">Cualquiera</span></label>
+                <input class="rango" id="salario" name="salario" type="range" min="0" max="5000000" step="250000" value="0">
+              </div>
+              <div class="campo">
+                <label for="experiencia">Experiencia que pide</label>
+                <select class="control" id="experiencia" name="experiencia">
+                  <option value="">Cualquiera</option>
+                  <option value="0">Sin experiencia</option>
+                  <option value="1">Hasta 1 año</option>
+                  <option value="2">Hasta 2 años</option>
+                </select>
+              </div>
+              <fieldset>
+                <legend>Otros</legend>
+                <label class="opcion"><input type="checkbox" name="favoritas" id="favoritas"> Solo mis favoritas</label>
+              </fieldset>
+              <button class="btn btn-secundario btn-bloque btn-sm" type="reset">Limpiar filtros</button>
+            </form>
+          </aside>
+
+          <section aria-label="Resultados">
+            <div class="barra-resultados">
+              <b id="total" aria-live="polite"></b>
+              <label class="opcion">Ordenar por
+                <select class="control" id="orden">
+                  <option value="recientes">Más recientes</option>
+                  <option value="salario">Mayor salario</option>
+                  <option value="cierre">Cierran pronto</option>
+                </select>
+              </label>
+            </div>
+            <div id="resultados"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="panel-fondo" id="panel-fondo"></div>
+  <aside class="panel" id="panel" aria-labelledby="panel-titulo" aria-hidden="true"></aside>
+  <div class="panel-pie" id="panel-pie"></div>
+
+  <script>
+    UI.layout("vacantes.html");
+    const { estado } = TB;
+    const params = new URLSearchParams(location.search);
+    const form = UI.$("#filtros");
+    UI.$("#q").value = params.get("q") || "";
+    if (params.get("orden")) UI.$("#orden").value = params.get("orden");
+    let actual = null;
+
+    const filtros = () => ({
+      q: UI.$("#q").value.trim().toLowerCase(),
+      modalidades: UI.$$('[name="modalidad"]:checked').map(i => i.value),
+      ciudad: UI.$("#ciudad").value,
+      contrato: UI.$("#contrato").value,
+      salario: +UI.$("#salario").value,
+      experiencia: UI.$("#experiencia").value,
+      favoritas: UI.$("#favoritas").checked
+    });
+
+    const coincide = (v, f) => {
+      const e = TB.empresa(v.empresa);
+      const texto = [v.cargo, v.descripcion, e.nombre, v.area, ...v.obligatorias.concat(v.deseables).map(h => TB.habilidades[h])].join(" ").toLowerCase();
+      return (!f.q || f.q.split(/\s+/).every(p => texto.includes(p)))
+        && (!f.modalidades.length || f.modalidades.includes(v.modalidad))
+        && (!f.ciudad || (f.ciudad === "Remoto" ? v.modalidad === "remoto" : v.ciudad === f.ciudad))
+        && (!f.contrato || v.contrato === f.contrato)
+        && (!f.salario || v.salarioMax >= f.salario)
+        && (f.experiencia === "" || v.experiencia <= +f.experiencia)
+        && (!f.favoritas || estado.favoritos.includes(v.id));
+    };
+
+    const ordenar = (a, b) => ({
+      recientes: a.publicada - b.publicada,
+      salario: b.salarioMax - a.salarioMax,
+      cierre: a.cierra - b.cierra
+    })[UI.$("#orden").value];
+
+    const postulada = id => estado.postulaciones.find(p => p.vacante === id && p.estado !== "cancelada");
+
+    const pintar = () => {
+      const f = filtros();
+      UI.$("#salario-valor").textContent = f.salario ? TB.pesos(f.salario) : "Cualquiera";
+      const lista = TB.vacantes.filter(v => coincide(v, f)).sort(ordenar);
+      UI.$("#total").textContent = `${lista.length} vacante${lista.length === 1 ? "" : "s"} encontrada${lista.length === 1 ? "" : "s"}`;
+      UI.$("#resultados").innerHTML = lista.map(v => {
+        const e = TB.empresa(v.empresa);
+        const fav = estado.favoritos.includes(v.id);
+        const post = postulada(v.id);
+        return `<article class="vacante ${actual === v.id ? "seleccionada" : ""}" data-id="${v.id}" tabindex="0" aria-label="${UI.esc(v.cargo)} en ${UI.esc(e.nombre)}">
+          ${UI.logo(e)}
+          <div>
+            <h3>${UI.esc(v.cargo)}</h3>
+            <div class="empresa">${UI.esc(e.nombre)} ${e.verificada ? '<span class="chip chip-azul">✓ Verificada</span>' : ""}</div>
+            <div class="meta"><span>📍 ${v.ciudad || "Remoto"}</span><span>${TB.modalidades[v.modalidad]}</span><span>💰 ${TB.salario(v)}</span><span>${v.contrato}</span><span>Publicada ${TB.hace(v.publicada)}</span></div>
+            <div class="chips">${v.obligatorias.map(h => `<span class="chip">${TB.habilidades[h]}</span>`).join("")}</div>
+          </div>
+          <div class="derecha">
+            <button class="favorito ${fav ? "activo" : ""}" data-fav="${v.id}" aria-pressed="${fav}" aria-label="${fav ? "Quitar de" : "Guardar en"} favoritos">★</button>
+            ${post ? `<span class="chip chip-azul">${TB.etiquetas[post.estado]}</span>` : `<small>Cierra en ${v.cierra} días</small>`}
+          </div>
+        </article>`;
+      }).join("") || `<div class="tarjeta vacio"><b>No hay vacantes con esos filtros.</b><p>Prueba quitando alguno o buscando otra palabra.</p></div>`;
+    };
+
+    const abrir = id => {
+      const v = TB.vacante(id);
+      if (!v) return;
+      actual = id;
+      const e = TB.empresa(v.empresa);
+      const post = postulada(id);
+
+      UI.$("#panel").innerHTML = `
+        <div class="panel-cab">
+          ${UI.logo(e)}
+          <div><h2 id="panel-titulo">${UI.esc(v.cargo)}</h2><div class="empresa">${UI.esc(e.nombre)} · ${UI.esc(e.sector)}</div></div>
+          <button class="btn-icono cerrar" id="cerrar-panel" aria-label="Cerrar detalle">✕</button>
+        </div>
+        <div class="panel-cuerpo">
+          <section>
+            <div class="datos-grid">
+              <div class="dato"><small>Salario</small><b>${TB.salario(v)}</b></div>
+              <div class="dato"><small>Ubicación</small><b>${v.ciudad || "Remoto"} · ${TB.modalidades[v.modalidad]}</b></div>
+              <div class="dato"><small>Contrato</small><b>${v.contrato}</b></div>
+              <div class="dato"><small>Experiencia</small><b>${v.experiencia ? v.experiencia + " año(s)" : "Sin experiencia"}</b></div>
+              <div class="dato"><small>Postulados</small><b>${v.postulados}</b></div>
+              <div class="dato"><small>Cierra en</small><b>${v.cierra} días</b></div>
+            </div>
+          </section>
+          <section><h3>Descripción</h3><p>${UI.esc(v.descripcion)}</p></section>
+          <section><h3>Requisitos</h3><ul class="puntos">${v.requisitos.map(x => `<li>${UI.esc(x)}</li>`).join("")}</ul></section>
+          <section>
+            <h3>Habilidades</h3>
+            <div class="habilidades-lista">
+              ${v.obligatorias.map(h => `<span class="chip chip-azul">${TB.habilidades[h]}</span>`).join("")}
+              ${v.deseables.map(h => `<span class="chip">${TB.habilidades[h]} (deseable)</span>`).join("")}
+            </div>
+          </section>
+        </div>`;
+
+      UI.$("#panel-pie").innerHTML = post
+        ? `<a class="btn btn-primario" href="postulaciones.html">Ver mi postulación · ${TB.etiquetas[post.estado]}</a>`
+        : `<button class="btn btn-secundario" id="pie-fav">${estado.favoritos.includes(id) ? "★ Guardada" : "☆ Guardar"}</button><button class="btn btn-primario" id="postular">Postularme</button>`;
+
+      UI.$("#panel").classList.add("abierto");
+      UI.$("#panel").setAttribute("aria-hidden", "false");
+      UI.$("#panel-fondo").classList.add("abierto");
+      UI.$("#cerrar-panel").focus();
+      UI.$("#cerrar-panel").addEventListener("click", cerrar);
+
+
+      const pf = UI.$("#pie-fav");
+      if (pf) pf.addEventListener("click", () => {
+        const on = TB.alternarFavorito(id);
+        pf.textContent = on ? "★ Guardada" : "☆ Guardar";
+        pintar();
+      });
+
+      const bp = UI.$("#postular");
+      if (bp) bp.addEventListener("click", () => {
+        UI.confirmar("Confirmar postulación", `Enviaremos tu hoja de vida actual (HV_Laura_Martinez.pdf) a ${e.nombre}.`, () => {
+          if (TB.postular(id)) {
+            UI.toast("¡Postulación enviada! La empresa recibió tu hoja de vida.");
+            UI.layout("vacantes.html");
+            pintar();
+            abrir(id);
+          }
+        }, "Enviar postulación");
+      });
+      pintar();
+    };
+
+    const cerrar = () => {
+      actual = null;
+      UI.$("#panel").classList.remove("abierto");
+      UI.$("#panel").setAttribute("aria-hidden", "true");
+      UI.$("#panel-fondo").classList.remove("abierto");
+      pintar();
+    };
+
+    UI.$("#panel-fondo").addEventListener("click", cerrar);
+    document.addEventListener("tb:escape", () => { if (actual) cerrar(); });
+
+    UI.$("#resultados").addEventListener("click", e => {
+      const fav = e.target.closest("[data-fav]");
+      if (fav) {
+        e.stopPropagation();
+        const on = TB.alternarFavorito(fav.dataset.fav);
+        UI.toast(on ? "Vacante guardada en favoritos" : "Vacante quitada de favoritos");
+        pintar();
+        return;
+      }
+      const card = e.target.closest(".vacante");
+      if (card) abrir(card.dataset.id);
+    });
+    UI.$("#resultados").addEventListener("keydown", e => {
+      if (e.key === "Enter" && e.target.classList.contains("vacante")) abrir(e.target.dataset.id);
+    });
+
+    form.addEventListener("input", pintar);
+    form.addEventListener("submit", e => e.preventDefault());
+    form.addEventListener("reset", () => setTimeout(pintar));
+    UI.$("#orden").addEventListener("change", pintar);
+
+    pintar();
+    if (params.get("id")) abrir(params.get("id"));
+  </script>
+</body>
+</html>

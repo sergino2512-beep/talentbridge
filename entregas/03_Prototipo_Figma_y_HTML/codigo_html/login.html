@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión · TalentBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <main class="login">
+    <section class="login-arte" aria-hidden="true">
+      <div class="marca"><span class="marca-logo">⇄</span>TalentBridge</div>
+      <div>
+        <h1>El puente entre lo que sabes y el empleo que buscas.</h1>
+        <p>Encuentra vacantes en Colombia, postúlate con tu hoja de vida y sigue cada proceso hasta el resultado.</p>
+        <div class="beneficios">
+          <div class="beneficio"><span>⌕</span><span>Busca vacantes por ciudad, modalidad y salario</span></div>
+          <div class="beneficio"><span>☰</span><span>Sigue tus postulaciones etapa por etapa</span></div>
+          <div class="beneficio"><span>✓</span><span>Empresas verificadas por el administrador</span></div>
+        </div>
+      </div>
+      <small>© 2026 TalentBridge · Proyecto ADSO SENA</small>
+    </section>
+
+    <section class="login-form">
+      <div class="login-caja">
+        <h2>Bienvenido de nuevo</h2>
+        <p>Ingresa para continuar con tus procesos.</p>
+
+        <div class="selector-rol" role="tablist" aria-label="Tipo de cuenta">
+          <button type="button" role="tab" class="activo" aria-selected="true" data-rol="candidato">Soy candidato</button>
+          <button type="button" role="tab" aria-selected="false" data-rol="empresa">Soy empresa</button>
+        </div>
+
+        <div class="alerta alerta-error" id="alerta" role="alert"></div>
+
+        <form id="form-login" novalidate>
+          <div class="campo">
+            <label for="correo">Correo electrónico</label>
+            <input class="control" id="correo" name="correo" type="email" autocomplete="email" placeholder="tu@correo.com" required>
+            <span class="error" id="error-correo"></span>
+          </div>
+          <div class="campo">
+            <label for="clave">Contraseña</label>
+            <div class="control-icono">
+              <input class="control" id="clave" name="clave" type="password" autocomplete="current-password" placeholder="••••••••" required minlength="8">
+              <button type="button" id="ver-clave" aria-label="Mostrar contraseña">Mostrar</button>
+            </div>
+            <span class="error" id="error-clave"></span>
+          </div>
+          <div class="fila-opciones">
+            <label class="opcion"><input type="checkbox" id="recordar"> Recordarme</label>
+            <a href="#" id="olvide">¿Olvidaste tu contraseña?</a>
+          </div>
+          <button class="btn btn-primario btn-bloque" type="submit" id="entrar">Iniciar sesión</button>
+        </form>
+
+        <div class="separador">¿Aún no tienes cuenta?</div>
+        <a class="btn btn-secundario btn-bloque" href="#" id="registro">Crear cuenta gratis</a>
+
+        <div class="demo">
+          Cuenta de prueba: <code>candidato@talentbridge.com</code> · <code>Talent123*</code>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/datos.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const cuentas = {
+      "candidato@talentbridge.com": "candidato",
+      "empresa@talentbridge.com": "empresa",
+      "admin@talentbridge.com": "administrador"
+    };
+    const CLAVE_DEMO = "Talent123*";
+    const MAX_INTENTOS = 5;
+    let rol = "candidato";
+
+    UI.$$(".selector-rol button").forEach(b => b.addEventListener("click", () => {
+      UI.$$(".selector-rol button").forEach(x => { x.classList.remove("activo"); x.setAttribute("aria-selected", "false"); });
+      b.classList.add("activo");
+      b.setAttribute("aria-selected", "true");
+      rol = b.dataset.rol;
+      UI.$("#correo").placeholder = rol === "empresa" ? "talento@tuempresa.com" : "tu@correo.com";
+    }));
+
+    UI.$("#ver-clave").addEventListener("click", e => {
+      const c = UI.$("#clave");
+      const ver = c.type === "password";
+      c.type = ver ? "text" : "password";
+      e.target.textContent = ver ? "Ocultar" : "Mostrar";
+      e.target.setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña");
+    });
+
+    const alerta = (texto, tipo = "error") => {
+      const a = UI.$("#alerta");
+      a.className = `alerta alerta-${tipo} visible`;
+      a.textContent = texto;
+    };
+
+    const marcar = (campo, texto) => {
+      UI.$("#" + campo).classList.toggle("invalido", !!texto);
+      UI.$("#" + campo).setAttribute("aria-invalid", !!texto);
+      UI.$("#error-" + campo).textContent = texto;
+    };
+
+    UI.$("#form-login").addEventListener("submit", e => {
+      e.preventDefault();
+      const correo = UI.$("#correo").value.trim().toLowerCase();
+      const clave = UI.$("#clave").value;
+      let valido = true;
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) { marcar("correo", "Escribe un correo válido."); valido = false; } else marcar("correo", "");
+      if (clave.length < 8) { marcar("clave", "La contraseña tiene mínimo 8 caracteres."); valido = false; } else marcar("clave", "");
+      if (!valido) return;
+
+      const bloqueo = TB.leer("bloqueo", { intentos: 0, hasta: 0 });
+      if (bloqueo.hasta > Date.now()) {
+        const min = Math.ceil((bloqueo.hasta - Date.now()) / 60000);
+        alerta(`Cuenta bloqueada temporalmente. Intenta de nuevo en ${min} minuto(s).`);
+        return;
+      }
+
+      const btn = UI.$("#entrar");
+      btn.disabled = true;
+      btn.textContent = "Verificando…";
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = "Iniciar sesión";
+        if (cuentas[correo] && clave === CLAVE_DEMO) {
+          TB.guardar("bloqueo", { intentos: 0, hasta: 0 });
+          if (cuentas[correo] !== "candidato") {
+            alerta("Inicio correcto. En este prototipo HTML solo está disponible el panel del candidato.", "info");
+            return;
+          }
+          TB.guardar("sesion", { correo, rol: cuentas[correo], inicio: Date.now() });
+          location.href = "dashboard.html";
+          return;
+        }
+        bloqueo.intentos += 1;
+        if (bloqueo.intentos >= MAX_INTENTOS) {
+          bloqueo.hasta = Date.now() + 15 * 60000;
+          bloqueo.intentos = 0;
+          alerta("Superaste 5 intentos. Tu cuenta quedó bloqueada 15 minutos.");
+        } else {
+          alerta(`Correo o contraseña incorrectos. Te quedan ${MAX_INTENTOS - bloqueo.intentos} intento(s).`);
+        }
+        TB.guardar("bloqueo", bloqueo);
+      }, 500);
+    });
+
+    UI.$("#olvide").addEventListener("click", e => {
+      e.preventDefault();
+      alerta("Si el correo está registrado, te enviaremos un enlace para restablecer la contraseña (válido por 1 hora).", "info");
+    });
+
+    UI.$("#registro").addEventListener("click", e => {
+      e.preventDefault();
+      alerta("El registro hace parte del Sprint 1 (HU-01 y HU-02).", "info");
+    });
+
+    if (UI.sesion()) location.replace("dashboard.html");
+  </script>
+</body>
+</html>
